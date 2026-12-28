@@ -154,6 +154,10 @@ public class ViewPaneController implements Closeable {
 
                 Storage.diskImage.completeScan(totalSize, error);
 
+                // Wait here, in background, if the files are still loading: otherwise a known disk may look like an unknown one
+                MainStageController.calculateBaseHashes(false, false);
+                MainStageController.calculateUserHashes(false, false);
+
                 JavaFxUtils.showSavePanel();
             }
         }).start();
