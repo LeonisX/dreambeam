@@ -109,6 +109,7 @@ public class WizardStageController implements Closeable {
 
         homebrewCheckBox.selectedProperty().addListener((_, _, _) -> updateTags());
         gdiCheckBox.selectedProperty().addListener((_, _, _) -> updateTags());
+        badDumpCheckBox.selectedProperty().addListener((_, _, _) -> updateTags());
 
         disksSpinner.valueProperty().addListener((_, _, _) -> updateDisks());
         diskSpinner.valueProperty().addListener((_, _, _) -> updateDisks());
@@ -169,15 +170,27 @@ public class WizardStageController implements Closeable {
             tags.add(publisherTextField.getText());
         }
 
-        if (homebrewCheckBox.isSelected()) {
+        tags.addAll(getOtherTags(homebrewCheckBox.isSelected(), gdiCheckBox.isSelected(), badDumpCheckBox.isSelected()));
+
+        tagsTextField.setText(formatTags(tags));
+    }
+
+    static List<String> getOtherTags(boolean homebrew, boolean gdi, boolean badDump) {
+        List<String> tags = new ArrayList<>();
+
+        if (homebrew) {
             tags.add("Homebrew");
         }
 
-        if (gdiCheckBox.isSelected()) {
+        if (gdi) {
             tags.add("GDI");
         }
 
-        tagsTextField.setText(formatTags(tags));
+        if (badDump) {
+            tags.add("Bad");
+        }
+
+        return tags;
     }
 
     // Unknown translator, region or publisher is "(-)", as in the base

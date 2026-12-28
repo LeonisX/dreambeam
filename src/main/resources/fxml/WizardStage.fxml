@@ -170,7 +170,7 @@
                         </VBox.margin>
                      </Separator>
                      <Label text="%wizard.image.error.label" />
-                     <CheckBox fx:id="badDumpCheckBox" disable="true" mnemonicParsing="false" text="%wizard.broken.image.check.box" />
+                     <CheckBox fx:id="badDumpCheckBox" mnemonicParsing="false" text="%wizard.broken.image.check.box" />
                         </VBox>
                         <padding>
                             <Insets top="5.0" />

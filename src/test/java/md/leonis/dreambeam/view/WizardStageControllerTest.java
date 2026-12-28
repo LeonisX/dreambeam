@@ -16,6 +16,13 @@ class WizardStageControllerTest {
     }
 
     @Test
+    void getOtherTags() {
+        assertEquals(List.of(), WizardStageController.getOtherTags(false, false, false));
+        assertEquals(List.of("Bad"), WizardStageController.getOtherTags(false, false, true));
+        assertEquals(List.of("Homebrew", "GDI", "Bad"), WizardStageController.getOtherTags(true, true, true));
+    }
+
+    @Test
     void formatTags() {
         assertEquals("(Rus) (Kudos)", WizardStageController.formatTags(List.of("Rus", "Kudos")));
         assertEquals("(PAL-E) (Eng) (-) (GDI)", WizardStageController.formatTags(List.of("PAL-E", "Eng", "-", "GDI")));
