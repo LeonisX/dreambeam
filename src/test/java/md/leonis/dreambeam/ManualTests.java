@@ -1,5 +1,6 @@
 package md.leonis.dreambeam;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -12,6 +13,7 @@ import java.util.stream.Stream;
 
 public class ManualTests {
 
+    @Disabled("Not a test: changes creation and access dates of real files. Enable only to run it by hand")
     @Test
     void setDates() throws IOException {
 

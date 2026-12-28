@@ -8,11 +8,21 @@ class GameTest {
 
     @Test
     void parseLine() {
-        assertEquals("Game[fullTitle=movies\\movie.res [696724 bytes] - 98F6B2D7, title=movies\\movie.res, size=696724, hash=98F6B2D7, isError=false]",
-                FileRecord.parseLine("movies\\movie.res [696724 bytes] - 98F6B2D7").toString());
-        assertEquals("Game[fullTitle=movies\\tennis.sfd [53248000 bytes] - Error!!!, title=movies\\tennis.sfd, size=53248000, hash=Error!!!, isError=true]",
-                FileRecord.parseLine("movies\\tennis.sfd [53248000 bytes] - Error!!!").toString());
-        assertEquals("Game[fullTitle=movie.res [0 bytes] - 00000000, title=movie.res, size=0, hash=00000000, isError=false]",
-                FileRecord.parseLine("movie.res [0 bytes] - 00000000").toString());
+        check("movies\\movie.res [696724 bytes] - 98F6B2D7", new FileRecord("movies\\movie.res", 696724, "98F6B2D7", false));
+        check("movies\\tennis.sfd [53248000 bytes] - Error!!!", new FileRecord("movies\\tennis.sfd", 53248000, FileRecord.ERROR, true));
+        check("movie.res [0 bytes] - 00000000", new FileRecord("movie.res", 0, "00000000", false));
+    }
+
+    // Real lines from "2-in-1 Raptors! Quake, Heavy Metal - Geomatrix (Rus) (Kudos) [!]"
+    @Test
+    void parseLineKeepsTrailingSpacesInTitle() {
+        check("file1.cfg [1775 bytes] - AD41CB00", new FileRecord("file1.cfg", 1775, "AD41CB00", false));
+        check("file1.cfg   [1775 bytes] - AD41CB00", new FileRecord("file1.cfg  ", 1775, "AD41CB00", false));
+    }
+
+    private void check(String line, FileRecord expected) {
+        FileRecord actual = FileRecord.parseLine(line);
+        assertEquals(expected, actual);
+        assertEquals(line, actual.formatRecord());
     }
 }

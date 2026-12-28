@@ -6,6 +6,8 @@ import md.leonis.dreambeam.utils.StringUtils;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Properties;
@@ -42,7 +44,11 @@ public class Config {
     public static File batchDirectory;
 
     public static void loadProperties() {
-        try (InputStream inputStream = new FileInputStream(FileUtils.getConfigFile().toFile())) {
+        loadProperties(FileUtils.getConfigFile());
+    }
+
+    static void loadProperties(Path path) {
+        try (InputStream inputStream = Files.newInputStream(path)) {
             properties.load(inputStream);
             user = properties.getProperty(NAME);
             if (StringUtils.isBlank(user)) {
@@ -94,8 +100,15 @@ public class Config {
     }
 
     public static void saveProperties() throws IOException {
+        saveProperties(FileUtils.getConfigFile());
+    }
+
+    static void saveProperties(Path path) throws IOException {
         updateProperties();
-        properties.store(new FileOutputStream(FileUtils.getConfigFile().toFile()), "Settings");
+        // Prepare everything in memory first: if store() fails, the settings file must stay as it was
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        properties.store(outputStream, "Settings");
+        Files.write(path, outputStream.toByteArray());
     }
 
     public static void updateProperties() {
@@ -104,7 +117,7 @@ public class Config {
         properties.put(UPDATE_NOTIFICATION, Boolean.toString(updateNotification));
         properties.put(NOTIFIED_VERSION, notifiedVersion);
         if (admin) {
-            properties.put(ADMIN, admin);
+            properties.put(ADMIN, Boolean.toString(admin));
         }
 
         properties.put(ALCOHOL_PATH, alcoholPath);
