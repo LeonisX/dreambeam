@@ -32,7 +32,7 @@ public class BaseStageController implements Closeable {
     public TextArea textArea;
 
     private String prevText = "";
-    private int prevListIndex = 0;
+    private int prevListIndex = -1; // Nothing is selected
     private List<String> list;
     private final List<String> hashes = new ArrayList<>();
 
@@ -41,14 +41,18 @@ public class BaseStageController implements Closeable {
         JavaFxUtils.currentStage.setOnHiding(_ -> showText(""));
 
         gamesListView.setCellFactory(Utils::colorSimpleLines);
-        gamesListView.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> showText(newValue));
-
         //навигация набором букв
         var handler = new SimpleListViewHandler<>(gamesListView, null);
         gamesListView.setOnKeyPressed(handler::handle);
 
         MainStageController.loadTexts();
 
+        initGames();
+    }
+
+    void initGames() {
+        gamesListView.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> showText(newValue));
+        textArea.setDisable(true); // Until a game is selected
         showGames();
         gamesListView.getSelectionModel().selectFirst();
     }
@@ -57,7 +61,8 @@ public class BaseStageController implements Closeable {
         saveText(!getTextAreaText().equals(prevText));
 
         prevListIndex = gamesListView.getSelectionModel().getSelectedIndex();
-        if (line.startsWith("+")) {
+        textArea.setDisable(line == null); // Nothing is selected, the text belongs to no game
+        if (line != null && line.startsWith("+")) {
             String hash = hashes.get(prevListIndex);
             textArea.setText(Storage.textMap.get(hash));
             prevText = Storage.textMap.get(hash);
@@ -71,8 +76,8 @@ public class BaseStageController implements Closeable {
         return StringUtils.isBlank(textArea.getText()) ? "" : textArea.getText();
     }
 
-    private void saveText(boolean needToSave) {
-        if (needToSave) {
+    void saveText(boolean needToSave) {
+        if (needToSave && prevListIndex >= 0) {
             String hash = hashes.get(prevListIndex);
             Path path = FileUtils.getTextFile(hash).normalize().toAbsolutePath();
             if (StringUtils.isNotBlank(textArea.getText())) {

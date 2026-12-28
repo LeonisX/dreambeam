@@ -1,5 +1,6 @@
 package md.leonis.dreambeam.view;
 
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.transformation.SortedList;
@@ -36,7 +37,7 @@ public class SavePaneController implements Closeable {
     public Label okLabel;
     public TableView<Diff> similarTableView;
     public TableColumn<Diff, String> titleTableColumn;
-    public TableColumn<Diff, String> diffTableColumn;
+    public TableColumn<Diff, Double> diffTableColumn;
     public TableColumn<Diff, String> sourceTableColumn;
 
     private String name;
@@ -76,18 +77,33 @@ public class SavePaneController implements Closeable {
             saveButton.setDisable(StringUtils.isBlank(titleTextField.getText()));
         });
 
-        similarTableView.getSortOrder().add(diffTableColumn);
-        similarTableView.getSelectionModel().selectedItemProperty()
-                .addListener((_, _, newValue) -> titleTextField.setText(newValue.title));
-
-        titleTableColumn.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(cellData.getValue().title()));
-        diffTableColumn.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(String.format("%.2f%%", cellData.getValue().diff())));
-        sourceTableColumn.setCellValueFactory(cellData ->
-                new ReadOnlyStringWrapper(cellData.getValue().source().equals(Source.BASE) ? str("save.source.base") : str("save.source.user")));
+        initSimilarTable();
 
         if (Storage.diskImage.isError()) {
             findSimilarButtonClick();
         }
+    }
+
+    void initSimilarTable() {
+        diffTableColumn.setSortType(TableColumn.SortType.DESCENDING); // The most similar images are first
+        similarTableView.getSortOrder().add(diffTableColumn);
+        similarTableView.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> {
+            if (newValue != null) { // null - the selection is cleared, for example by a new search. Keep the title
+                titleTextField.setText(newValue.title);
+            }
+        });
+
+        titleTableColumn.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(cellData.getValue().title()));
+        diffTableColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue().diff())); // Number, to sort it properly
+        diffTableColumn.setCellFactory(_ -> new TableCell<>() {
+            @Override
+            protected void updateItem(Double diff, boolean empty) {
+                super.updateItem(diff, empty);
+                setText(empty || diff == null ? null : String.format("%.2f%%", diff));
+            }
+        });
+        sourceTableColumn.setCellValueFactory(cellData ->
+                new ReadOnlyStringWrapper(cellData.getValue().source().equals(Source.BASE) ? str("save.source.base") : str("save.source.user")));
     }
 
     public void closeButtonClick() {
@@ -163,13 +179,17 @@ public class SavePaneController implements Closeable {
         List<Diff> diffList = calculateDiffPoints(Storage.baseFiles.values(), Storage.baseHashes, Source.BASE);
         diffList.addAll(calculateDiffPoints(Storage.userFiles.values().stream().filter(f -> !Storage.baseHashes.containsKey(f.getCrc32())).toList(), Storage.userHashes, Source.USER));
 
-        SortedList<Diff> sortedData = new SortedList<>(FXCollections.observableList(diffList));
-        sortedData.comparatorProperty().bind(similarTableView.comparatorProperty());
-        similarTableView.setItems(sortedData);
+        showSimilar(diffList);
 
         if (diffList.isEmpty()) {
             JavaFxUtils.showAlert("", "Something unique...", "", Alert.AlertType.INFORMATION);
         }
+    }
+
+    void showSimilar(List<Diff> diffList) {
+        SortedList<Diff> sortedData = new SortedList<>(FXCollections.observableList(diffList));
+        sortedData.comparatorProperty().bind(similarTableView.comparatorProperty());
+        similarTableView.setItems(sortedData);
     }
 
     public List<Diff> calculateDiffPoints(Collection<DiskImage> files, Map<String, String> hashes, Source source) {
