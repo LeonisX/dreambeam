@@ -29,15 +29,17 @@ public class SimpleListViewHandler<T> {
     }
 
     public void handle(final KeyEvent key) {
-        listView.setUserData("!");
-        if (rightListView != null) {
-            rightListView.setUserData("!");
-        }
         var ch = key.getText();
 
         if (ch == null || ch.isEmpty() ||
                 key.getCode() == KeyCode.ESCAPE || key.getCode() == KeyCode.ENTER) {
-            return;
+            return; // Not a search, for example an arrow key
+        }
+
+        // Switch off sync() during the search. Don't return below without switching it on
+        listView.setUserData("!");
+        if (rightListView != null) {
+            rightListView.setUserData("!");
         }
 
         ch = ch.toUpperCase();
@@ -45,6 +47,7 @@ public class SimpleListViewHandler<T> {
         if (searchString.equals(ch)) {
             mSearchSkip++;
         } else {
+            mSearchSkip = 0;
             searchString = System.currentTimeMillis() - mLastTyped > RESET_DELAY_MS ? ch : searchString + ch;
         }
 

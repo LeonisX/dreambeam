@@ -48,7 +48,7 @@ public class StatsStageController implements Closeable {
     private volatile Set<String> baseFilteredGames;
 
     @FXML
-    private void initialize() {
+    void initialize() {
         allRadioButton.setUserData("all");
         rusRadioButton.setUserData("rus");
         usaRadioButton.setUserData("usa");
@@ -64,6 +64,14 @@ public class StatsStageController implements Closeable {
 
         leftListView.setCellFactory(Utils::colorLines2);
         rightListView.setCellFactory(Utils::colorLines2);
+
+        var leftHandler = new ListViewHandler(leftListView, rightListView);
+        leftListView.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> leftHandler.sync(newValue));
+        leftListView.setOnKeyPressed(leftHandler::handle);
+
+        var rightHandler = new ListViewHandler(rightListView, leftListView);
+        rightListView.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> rightHandler.sync(newValue));
+        rightListView.setOnKeyPressed(rightHandler::handle);
 
         differenceCheckBox.selectedProperty().addListener((_, _, _) -> compare());
 
@@ -122,14 +130,6 @@ public class StatsStageController implements Closeable {
 
         leftListView.setItems(FXCollections.observableList(Objects.requireNonNull(leftLines)));
         rightListView.setItems(FXCollections.observableList(Objects.requireNonNull(rightLines)));
-
-        var leftHandler = new ListViewHandler(leftListView, rightListView);
-        leftListView.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> leftHandler.sync(newValue));
-        leftListView.setOnKeyPressed(leftHandler::handle);
-
-        var rightHandler = new ListViewHandler(rightListView, leftListView);
-        rightListView.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> rightHandler.sync(newValue));
-        rightListView.setOnKeyPressed(rightHandler::handle);
 
         long baseBest = baseFilteredGames.stream().filter(g -> g.contains("[!]")).count();
         int userUnique = gerUserUniqueGamesCount();
