@@ -68,6 +68,24 @@ class DiskImageTest {
     }
 
     @Test
+    void scannedImageIsSimilarToTheSameImageFromBase() {
+        Path root = dir.getRoot();
+        List<Path> files = List.of(root.resolve("1ST_READ.BIN"), root.resolve("Data").resolve("Movie.sfd"));
+        DiskImage scanned = new DiskImage(0, 0, 0, null, null, null, files, false, null);
+        for (int i = 0; i < files.size(); i++) {
+            scanned.getRecords().set(i, new FileRecord(scanned.getViewFileName(files.get(i)), 10 + i, "98F6B2D" + i, false));
+        }
+        scanned.completeScan(21, false);
+
+        DiskImage fromBase = new DiskImage(scanned.getSaveLines());
+
+        assertEquals(fromBase.getCrc32(), scanned.getCrc32());
+        assertEquals(100, scanned.calculateDiffPoints(scanned, fromBase));
+        // The scanned image is saved, and now we are looking for images similar to another one
+        assertEquals(100, fromBase.calculateDiffPoints(fromBase, scanned));
+    }
+
+    @Test
     void unknownCharactersAreReplaced() throws IOException {
         Path path = dir.resolve("log");
         FileUtils.writeToFile(path, List.of("Имя", "ソニック"));

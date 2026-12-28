@@ -40,7 +40,6 @@ public class DiskImage {
         this.isDirectory = isDirectory;
         this.lastDirectory = lastDirectory;
         this.records = files.stream().map(FileRecord::new).collect(Collectors.toList());
-        calculateSearchMap();
     }
 
     public DiskImage(List<String> lines) {
@@ -48,6 +47,14 @@ public class DiskImage {
         this.records = lines.stream().map(FileRecord::parseLine).collect(Collectors.toList());
         calculateSearchMap();
         this.isDirectory = false;
+        calculateCrc32();
+    }
+
+    // Call it when all records are read: before that they contain full paths, without sizes and hashes
+    public void completeScan(long calculatedSize, boolean error) {
+        this.calculatedSize = calculatedSize;
+        this.error = error;
+        calculateSearchMap();
         calculateCrc32();
     }
 
@@ -105,11 +112,7 @@ public class DiskImage {
         return calculatedSize;
     }
 
-    public void setCalculatedSize(long calculatedSize) {
-        this.calculatedSize = calculatedSize;
-    }
-
-    public void calculateCrc32() {
+    private void calculateCrc32() {
         crc32 = BinaryUtils.crc32String(FileUtils.toFileBytes(getSaveLines())); // костыль конечно, но так работал код на Delphi :(
     }
 
@@ -119,10 +122,6 @@ public class DiskImage {
 
     public boolean isError() {
         return error;
-    }
-
-    public void setError(boolean error) {
-        this.error = error;
     }
 
     public List<FileRecord> getRecords() {

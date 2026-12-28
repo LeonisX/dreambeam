@@ -152,9 +152,7 @@ public class ViewPaneController implements Closeable {
                 long duration = java.time.Duration.between(start, Instant.now()).toMillis();
                 JavaFxUtils.log(String.format("@%s: %s", str("view.scan.time"), Utils.formatSeconds(duration)));
 
-                Storage.diskImage.setCalculatedSize(totalSize);
-                Storage.diskImage.calculateCrc32();
-                Storage.diskImage.setError(error);
+                Storage.diskImage.completeScan(totalSize, error);
 
                 JavaFxUtils.showSavePanel();
             }

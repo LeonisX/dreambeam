@@ -174,9 +174,7 @@ public class BatchStageController implements Closeable {
         }
 
         if (isRunning) {
-            diskImage.setCalculatedSize(totalSize);
-            diskImage.calculateCrc32();
-            diskImage.setError(error);
+            diskImage.completeScan(totalSize, error);
 
             String recognizedImage = Storage.baseHashes.get(diskImage.getCrc32());
 
