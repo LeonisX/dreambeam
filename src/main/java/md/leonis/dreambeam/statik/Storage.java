@@ -34,6 +34,11 @@ public class Storage {
     public static Map<String, String> textMap;
 
     public static void readGamesDat(Path path) throws Exception {
+        // Read it only at the start. The main pane calls this method each time it is shown, but later the list in memory
+        // is more recent: it is built from the files and contains images saved to the base in this session
+        if (!baseHashes.isEmpty()) {
+            return;
+        }
         var pair = Utils.loadShortListHashes(path);
         baseHashes = pair.left();
         baseDuplicates = pair.right();
@@ -104,8 +109,31 @@ public class Storage {
         userHashes.put(diskImage.getCrc32(), name);
     }
 
-    public static synchronized void saveUserFileToBase(String name) throws Exception {
-        FileUtils.writeToFile(FileUtils.getBaseGamesFile(name), Storage.diskImage.getSaveLines());
+    // The base already contains this name, but the image is different
+    public static boolean isOtherImageInBase(String name) {
+        return isOtherImage(FileUtils.getBaseGamesFile(name));
+    }
+
+    static boolean isOtherImage(Path path) {
+        if (!FileUtils.exists(path)) {
+            return false;
+        }
+        try {
+            return !new DiskImage(FileUtils.readFromFile(path)).getCrc32().equals(diskImage.getCrc32());
+        } catch (Exception _) {
+            return true;
+        }
+    }
+
+    public static void saveUserFileToBase(String name) throws Exception {
+        saveUserFileToBase(FileUtils.getBaseGamesFile(name), name);
+    }
+
+    static synchronized void saveUserFileToBase(Path path, String name) throws Exception {
+        if (FileUtils.exists(path)) { // Never overwrite files in the base
+            return;
+        }
+        FileUtils.writeToFile(path, Storage.diskImage.getSaveLines());
         baseFiles.put(diskImage.getCrc32(), diskImage);
         baseHashes.put(diskImage.getCrc32(), name);
     }

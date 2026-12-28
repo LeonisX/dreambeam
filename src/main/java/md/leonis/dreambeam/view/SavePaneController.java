@@ -95,12 +95,14 @@ public class SavePaneController implements Closeable {
     }
 
     public void saveButtonClick() {
-        if (FileUtils.exists(FileUtils.getBaseGamesFile(name)) && !recognized) {
+        boolean existsInBase = FileUtils.exists(FileUtils.getBaseGamesFile(name));
+        if (existsInBase && (!recognized || Config.admin && Storage.isOtherImageInBase(name))) {
             JavaFxUtils.showAlert(str("save.base.image.exists"), str("save.alt.version"), String.format("%s, %s (Alt)", str("save.for.example"), name), Alert.AlertType.WARNING);
 
         } else if (FileUtils.exists(FileUtils.getUserFile(name))) {
             var buttonType = JavaFxUtils.showConfirmation(str("save.user.image.exists"), str("save.overwrite"), name);
             if (buttonType.filter(ButtonType.OK::equals).isPresent()) {
+                saveToBase();
                 logSave();
                 saveAndClose();
             }

@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -103,6 +104,38 @@ class StorageTest {
         assertEquals("New game", Storage.userHashes.get(Storage.diskImage.getCrc32()));
         assertTrue(Storage.userFiles.containsKey(Storage.diskImage.getCrc32()));
         assertEquals(COUNT + 1, Storage.userFiles.size());
+    }
+
+    @Test
+    void imageSavedToBaseIsKnownWhenMainPaneIsShownAgain() throws Exception {
+        Path gamesDat = Files.write(dir.resolve("games.dat"), List.of("Game 1 - " + diskImage(1).getCrc32()));
+        Storage.readGamesDat(gamesDat);
+        assertEquals(Map.of(diskImage(1).getCrc32(), "Game 1"), Storage.baseHashes);
+
+        Storage.diskImage = diskImage(COUNT);
+        Storage.saveUserFileToBase(games.resolve("New game"), "New game");
+        Storage.readGamesDat(gamesDat);
+
+        assertEquals("New game", Storage.baseHashes.get(Storage.diskImage.getCrc32()));
+        assertEquals("Game 1", Storage.baseHashes.get(diskImage(1).getCrc32()));
+    }
+
+    @Test
+    void baseFilesAreNeverOverwritten() throws Exception {
+        Path game = games.resolve("Game 1");
+        Storage.loadBaseFiles(games, true);
+
+        Storage.diskImage = diskImage(1);
+        assertFalse(Storage.isOtherImage(game));
+        assertFalse(Storage.isOtherImage(games.resolve("No such game")));
+
+        Storage.diskImage = diskImage(COUNT);
+        assertTrue(Storage.isOtherImage(game));
+        assertTrue(Storage.isOtherImage(Files.createFile(games.resolve("Broken"))));
+
+        Storage.saveUserFileToBase(game, "Game 1");
+        assertEquals(lines(1), Files.readAllLines(game));
+        assertFalse(Storage.baseHashes.containsKey(Storage.diskImage.getCrc32()));
     }
 
     private interface Action {
