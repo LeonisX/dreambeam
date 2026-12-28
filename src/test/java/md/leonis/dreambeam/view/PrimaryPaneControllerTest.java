@@ -1,6 +1,7 @@
 package md.leonis.dreambeam.view;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
@@ -36,5 +37,19 @@ class PrimaryPaneControllerTest {
             case "no message" -> throw new FileSystemException(null);
             default -> true;
         }).keySet();
+    }
+
+    @Test
+    void diskSpaceOfPreviousDiskIsForgotten(@TempDir Path dir) {
+        PrimaryPaneController controller = new PrimaryPaneController();
+        controller.totalSpace = 1;
+        controller.usableSpace = 2;
+        controller.unallocatedSpace = 3;
+
+        controller.scanDrive(dir.toFile()); // Not a CD, the space is not read
+
+        assertEquals(-1, controller.totalSpace);
+        assertEquals(0, controller.usableSpace);
+        assertEquals(0, controller.unallocatedSpace);
     }
 }

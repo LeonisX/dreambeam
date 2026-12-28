@@ -55,4 +55,18 @@ class BatchStageControllerTest {
             view.setAcl(acl);
         }
     }
+
+    @Test
+    void diskSpaceOfPreviousDiskIsForgotten() throws Exception {
+        BatchStageController controller = new BatchStageController();
+        controller.totalSpace = 1;
+        controller.usableSpace = 2;
+        controller.unallocatedSpace = 3;
+
+        controller.scanDrive(dir.toFile()); // Not a CD, the space is not read
+
+        assertEquals(-1, controller.totalSpace);
+        assertEquals(0, controller.usableSpace);
+        assertEquals(0, controller.unallocatedSpace);
+    }
 }

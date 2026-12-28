@@ -47,9 +47,9 @@ public class BatchStageController implements Closeable {
     private String volumeLabel;
     private String serialNumber;
     private String fileSystem;
-    private long totalSpace;
-    private long usableSpace;
-    private long unallocatedSpace;
+    long totalSpace;
+    long usableSpace;
+    long unallocatedSpace;
 
     private final String tableFormat = "| %-80s | %-25s | %-9s | %-9s | %-9s | %-8s | %-5s | %-150s |";
 
@@ -224,11 +224,13 @@ public class BatchStageController implements Closeable {
         }
     }
 
-    private void scanDrive(File driveRoot) throws Exception {
+    void scanDrive(File driveRoot) throws Exception {
         volumeLabel = null;
         serialNumber = null;
         fileSystem = null;
         totalSpace = -1;
+        usableSpace = 0;
+        unallocatedSpace = 0;
 
         FileStore fileStore = Files.getFileStore(driveRoot.toPath());
 

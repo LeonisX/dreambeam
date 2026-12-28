@@ -56,9 +56,9 @@ public class PrimaryPaneController implements Closeable {
     private String volumeLabel;
     private String serialNumber;
     private String fileSystem;
-    private long totalSpace;
-    private long usableSpace;
-    private long unallocatedSpace;
+    long totalSpace;
+    long usableSpace;
+    long unallocatedSpace;
 
     @FXML
     private void initialize() {
@@ -305,11 +305,13 @@ public class PrimaryPaneController implements Closeable {
         return (Boolean) fileStore.getAttribute("volume:isCdrom");
     }
 
-    private void scanDrive(File driveRoot) {
+    void scanDrive(File driveRoot) {
         volumeLabel = null;
         serialNumber = null;
         fileSystem = null;
         totalSpace = -1;
+        usableSpace = 0;
+        unallocatedSpace = 0;
 
         try {
             FileStore fileStore = Files.getFileStore(driveRoot.toPath());
