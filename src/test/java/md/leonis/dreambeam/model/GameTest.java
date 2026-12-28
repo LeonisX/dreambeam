@@ -25,4 +25,16 @@ class GameTest {
         assertEquals(expected, actual);
         assertEquals(line, actual.formatRecord());
     }
+
+    @Test
+    void parseLineOfFileBiggerThan2Gb() {
+        for (long size : new long[]{2147483647L, 2147483648L, 5000000000L}) {
+            String line = "video\\movie.avi [" + size + " bytes] - 98F6B2D7";
+
+            FileRecord actual = FileRecord.parseLine(line);
+
+            assertEquals(new FileRecord("video\\movie.avi", size, "98F6B2D7", false), actual);
+            assertEquals(line, actual.formatRecord()); // The image CRC32 is calculated from this text
+        }
+    }
 }

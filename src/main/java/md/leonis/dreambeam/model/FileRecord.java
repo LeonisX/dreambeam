@@ -44,7 +44,7 @@ public record FileRecord(String title, long size, String hash, boolean isError) 
             // The Delphi version keeps these spaces, and they are part of the image CRC32:
             // without them the disk is not recognized, and the two files get the same name.
             String title = fullTitle.substring(0, index1 - 1);
-            int size = Integer.parseInt(fullTitle.substring(index1 + 1, index2 - 1));
+            long size = Long.parseLong(fullTitle.substring(index1 + 1, index2 - 1));
             String hash = fullTitle.substring(index3 + 2);
             boolean isError = hash.contains("!!!");
             //hash = isError ? "" : hash;
