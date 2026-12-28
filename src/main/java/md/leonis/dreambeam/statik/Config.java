@@ -50,19 +50,25 @@ public class Config {
     static void loadProperties(Path path) {
         try (InputStream inputStream = Files.newInputStream(path)) {
             properties.load(inputStream);
-            user = properties.getProperty(NAME);
-            if (StringUtils.isBlank(user)) {
-                user = DEFAULT_USER;
-            }
-            updateNotification = "true".equals(properties.getProperty(UPDATE_NOTIFICATION));
-            notifiedVersion = properties.getProperty(NOTIFIED_VERSION, VersionConfig.getVersion());
-            admin = "true".equals(properties.getProperty(ADMIN));
-            locale = Locale.of(properties.getProperty(LOCALE).substring(0, 2), properties.getProperty(LOCALE).substring(3).toUpperCase());
-
-            alcoholPath = properties.getProperty(ALCOHOL_PATH, ALCOHOL_DEFAULT_PATH);
-            alcoholDriveLetter = properties.getProperty(ALCOHOL_LETTER, ALCOHOL_DEFAULT_LETTER).toUpperCase();
         } catch (Exception _) {
+            // No settings file on the first run: every setting below gets its default value
         }
+
+        user = properties.getProperty(NAME);
+        if (StringUtils.isBlank(user)) {
+            user = DEFAULT_USER;
+        }
+        updateNotification = "true".equals(properties.getProperty(UPDATE_NOTIFICATION));
+        notifiedVersion = properties.getProperty(NOTIFIED_VERSION, VersionConfig.getVersion());
+        admin = "true".equals(properties.getProperty(ADMIN));
+
+        String localeName = properties.getProperty(LOCALE, "");
+        if (localeName.length() >= 5) { // Like ru_RU. Otherwise the system locale stays
+            locale = Locale.of(localeName.substring(0, 2), localeName.substring(3).toUpperCase());
+        }
+
+        alcoholPath = properties.getProperty(ALCOHOL_PATH, ALCOHOL_DEFAULT_PATH);
+        alcoholDriveLetter = properties.getProperty(ALCOHOL_LETTER, ALCOHOL_DEFAULT_LETTER).toUpperCase();
     }
 
     public static void loadLanguages() {

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,6 +35,11 @@ class ConfigTest {
         ini = dir.resolve("DreamBeam.ini");
         oldLocale = Config.locale;
         Config.properties.clear();
+        // As in a program that has just started
+        VersionConfig.load();
+        Config.notifiedVersion = null;
+        Config.alcoholPath = null;
+        Config.alcoholDriveLetter = null;
     }
 
     @AfterEach
@@ -79,6 +85,46 @@ class ConfigTest {
         assertTrue(Config.updateNotification);
         assertEquals("2.2.0 Beta", Config.notifiedVersion);
         assertEquals("C:\\Alcohol\\AxCmd.exe", Config.alcoholPath);
+        assertEquals("E", Config.alcoholDriveLetter);
+    }
+
+    @Test
+    void defaultsAreUsedWithoutFile() throws IOException {
+        Config.loadProperties(ini);
+
+        assertEquals(Config.DEFAULT_USER, Config.user);
+        assertFalse(Config.admin);
+        assertEquals(oldLocale, Config.locale);
+        checkDefaults();
+
+        // The first rename creates the file
+        Config.setUser("Leonis");
+        Config.saveProperties(ini);
+
+        Config.properties.clear();
+        Config.user = null;
+        Config.loadProperties(ini);
+        assertEquals("Leonis", Config.user);
+        checkDefaults();
+    }
+
+    @Test
+    void defaultsAreUsedWithoutLocale() throws IOException {
+        for (String localeLine : List.of("", "Locale=\n", "Locale=ru\n")) {
+            Config.properties.clear();
+            Files.writeString(ini, "Name=Leonis\n" + localeLine);
+            Config.loadProperties(ini);
+
+            assertEquals("Leonis", Config.user);
+            assertEquals(oldLocale, Config.locale);
+            checkDefaults();
+        }
+    }
+
+    private void checkDefaults() {
+        assertNotNull(Config.notifiedVersion);
+        assertEquals(VersionConfig.getVersion(), Config.notifiedVersion);
+        assertEquals("C:\\Program Files (x86)\\Alcohol Soft\\Alcohol 52\\AxCmd.exe", Config.alcoholPath);
         assertEquals("E", Config.alcoholDriveLetter);
     }
 
