@@ -157,11 +157,21 @@ public class JavaFxUtils {
                 Scene scene = new Scene(root, width, height);
                 scene.getStylesheets().add(MainApp.class.getResource("/css.css").toExternalForm());
                 currentStage.setScene(scene);
+                if (loader.getController() instanceof Closeable windowController) {
+                    currentStage.setOnHidden(_ -> closeSilently(windowController)); // Any way of closing, the cross in the title too
+                }
                 currentStage.showAndWait();
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
         });
+    }
+
+    private static void closeSilently(Closeable closeable) {
+        try {
+            closeable.close();
+        } catch (IOException _) {
+        }
     }
 
     public static void showAlert(String title, String header, String text, Alert.AlertType alertType) {

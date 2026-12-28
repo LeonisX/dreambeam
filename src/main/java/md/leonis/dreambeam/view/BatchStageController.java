@@ -21,10 +21,11 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Stream;
+import java.util.function.BiConsumer;
 import java.util.zip.CRC32;
 
 import static md.leonis.dreambeam.statik.Config.str;
@@ -45,7 +46,7 @@ public class BatchStageController implements Closeable {
 
     List<Path> files = new ArrayList<>();
 
-    boolean isRunning;
+    volatile boolean isRunning;
 
     private String volumeLabel;
     private String serialNumber;
@@ -69,15 +70,50 @@ public class BatchStageController implements Closeable {
                 + String.format(tableFormat, "", "", "", "", "", "", "", "").replace(" ", "-"));
 
         new Thread(() -> {
-            try (Stream<Path> stream = Files.walk(Config.batchDirectory.toPath())) {
-                files = stream.filter(entry -> isoMatcher.matches(entry.getFileName())).sorted().toList();
+            try {
+                files = findImages(Config.batchDirectory.toPath(), (path, e) -> addText("\n" + path + ": " + e.getClass().getName()));
             } catch (Exception e) {
-                e.printStackTrace();
+                addText("\n" + Config.batchDirectory + ": " + e.getClass().getName() + ": " + e.getMessage());
             }
 
             go();
 
         }).start();
+    }
+
+    // Files.walk() is not suitable: it fails on the first closed directory, like "System Volume Information"
+    List<Path> findImages(Path directory, BiConsumer<Path, IOException> onError) throws IOException {
+        List<Path> images = new ArrayList<>();
+
+        Files.walkFileTree(directory, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+                if (isoMatcher.matches(file.getFileName())) {
+                    images.add(file);
+                }
+                return next();
+            }
+
+            @Override
+            public FileVisitResult visitFileFailed(Path file, IOException e) {
+                onError.accept(file, e);
+                return next();
+            }
+
+            @Override
+            public FileVisitResult postVisitDirectory(Path dir, IOException e) {
+                if (e != null) {
+                    onError.accept(dir, e);
+                }
+                return next();
+            }
+
+            private FileVisitResult next() {
+                return isRunning ? FileVisitResult.CONTINUE : FileVisitResult.TERMINATE;
+            }
+        });
+
+        return images.stream().sorted().toList();
     }
 
     private void go() {
@@ -89,26 +125,34 @@ public class BatchStageController implements Closeable {
             if (!isRunning) {
                 break;
             }
-            for (int j = 0; j < 3; j++) {
+            for (int j = 0; j < 3 && isRunning; j++) {
                 try {
                     process(i, imageFile);
                     break;
                 } catch (Exception e) {
-                    textArea.setText(textArea.getText() + "\n" + imageFile + ": " + e.getClass().getName() + ": " + e.getMessage());
+                    addText("\n" + imageFile + ": " + e.getClass().getName() + ": " + e.getMessage());
                 }
             }
         }
 
         String result = ((isRunning) ? "OK" : "Stopped...");
         JavaFxUtils.log(result);
-        textArea.setText(textArea.getText() + "\n\n" + result);
-        stopButton.setDisable(true);
+        addText("\n\n" + result);
+        Platform.runLater(() -> stopButton.setDisable(true));
+    }
+
+    // Controls can be changed only in the JavaFX thread
+    private void addText(String text) {
+        Platform.runLater(() -> textArea.setText(textArea.getText() + text));
     }
 
     private void process(int i, Path imageFile) throws Exception {
         Platform.runLater(() -> pathLabel.setText(String.format("[%s of %s] %s", i + 1, files.size(), imageFile)));
         unmount();
         Thread.sleep(500);
+        if (!isRunning) {
+            return;
+        }
         mount(imageFile);
         Thread.sleep(1000);
         scan(imageFile);
@@ -151,6 +195,10 @@ public class BatchStageController implements Closeable {
             try {
                 String newSrc32 = StringUtils.formatHex(readAndCalculateCrc32(file));
 
+                if (!isRunning) {
+                    break;
+                }
+
                 byte[] bytes = Files.readAllBytes(file); //todo удалить если всё совпадает с новым методом
 
                 //сравнивать на всякий случай с size
@@ -167,6 +215,10 @@ public class BatchStageController implements Closeable {
                 diskImage.getRecords().set(i, new FileRecord(currentFile, bytes.length, newSrc32, false));
 
             } catch (Exception e) {
+                if (!isRunning) {
+                    break;
+                }
+
                 error = true;
                 diskImage.getRecords().set(i, new FileRecord(currentFile, size, FileRecord.ERROR, true));
                 JavaFxUtils.log(String.format("!%s: %s", file, str("view.read.error")));
@@ -180,7 +232,7 @@ public class BatchStageController implements Closeable {
 
             String line = String.format(tableFormat, recognizedImage, volumeLabel, serialNumber, totalSpace, totalSize, diskImage.getCrc32(), error, imageFile);
 
-            textArea.setText(textArea.getText() + "\n" + line);
+            addText("\n" + line);
 
             if (recognizedImage != null && !imageFile.toString().contains(recognizedImage)) {
                 JavaFxUtils.log(imageFile + " DIR " + recognizedImage);
@@ -192,7 +244,7 @@ public class BatchStageController implements Closeable {
         CRC32 crc = new CRC32();
         try (SeekableByteChannel ch = Files.newByteChannel(path, StandardOpenOption.READ)) {
             ByteBuffer bf = ByteBuffer.allocate(1024 * 128);
-            while (ch.read(bf) > 0) {
+            while (isRunning && ch.read(bf) > 0) {
                 bf.flip();
                 crc.update(Arrays.copyOf(bf.array(), bf.remaining()));
                 bf.clear();
@@ -257,6 +309,7 @@ public class BatchStageController implements Closeable {
     }
 
     @Override
-    public void close() throws IOException {
+    public void close() {
+        isRunning = false;
     }
 }

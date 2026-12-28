@@ -489,11 +489,14 @@ public class PrimaryPaneController implements Closeable {
             if (Config.batchDirectory != null) {
                 directoryChooser.setInitialDirectory(Config.batchDirectory);
             }
-            batchDirectory = directoryChooser.showDialog(readFsButton.getScene().getWindow());
+            File directory = directoryChooser.showDialog(readFsButton.getScene().getWindow());
 
-            JavaFxUtils.showBatchWindow();
+            if (directory != null) { // null - the user pressed Cancel
+                batchDirectory = directory;
+                JavaFxUtils.showBatchWindow();
+            }
         } catch (Exception e) {
-            showReadDiskAlert(Config.lastDirectory, e);
+            showReadDiskAlert(Config.batchDirectory, e);
         }
     }
 }
