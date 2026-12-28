@@ -39,7 +39,11 @@ public record FileRecord(String title, long size, String hash, boolean isError) 
             int index1 = fullTitle.lastIndexOf('[');
             int index2 = fullTitle.lastIndexOf("bytes]");
             int index3 = fullTitle.lastIndexOf('-');
-            String title = fullTitle.substring(0, index1 - 1).trim();
+            // Don't trim the title! On 13 Kudos disks Windows lists file1.cfg and file2.cfg with two spaces at the end
+            // ("file1.cfg  "), and usually can't open them. In "Raptors! Quake" both "file1.cfg" and "file1.cfg  " are present.
+            // The Delphi version keeps these spaces, and they are part of the image CRC32:
+            // without them the disk is not recognized, and the two files get the same name.
+            String title = fullTitle.substring(0, index1 - 1);
             int size = Integer.parseInt(fullTitle.substring(index1 + 1, index2 - 1));
             String hash = fullTitle.substring(index3 + 2);
             boolean isError = hash.contains("!!!");

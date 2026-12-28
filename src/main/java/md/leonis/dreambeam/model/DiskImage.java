@@ -1,6 +1,7 @@
 package md.leonis.dreambeam.model;
 
 import md.leonis.dreambeam.utils.BinaryUtils;
+import md.leonis.dreambeam.utils.FileUtils;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -109,7 +110,7 @@ public class DiskImage {
     }
 
     public void calculateCrc32() {
-        crc32 = BinaryUtils.crc32String((String.join("\r\n", getSaveLines()) + "\r\n").getBytes()); // костыль конечно, но так работал код на Delphi :(
+        crc32 = BinaryUtils.crc32String(FileUtils.toFileBytes(getSaveLines())); // костыль конечно, но так работал код на Delphi :(
     }
 
     public String getCrc32() {

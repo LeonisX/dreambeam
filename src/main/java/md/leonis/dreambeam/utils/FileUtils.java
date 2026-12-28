@@ -107,7 +107,13 @@ public class FileUtils {
 
     public static void writeToFile(Path path, List<String> lines) throws IOException {
         createDirectories(path.getParent());
-        Files.write(path, lines);
+        Files.write(path, toFileBytes(lines));
+    }
+
+    // The Delphi version is still in use and shares these files, so the bytes must be the same: windows-1251, CRLF.
+    // Characters missing in windows-1251 become '?'.
+    public static byte[] toFileBytes(List<String> lines) {
+        return lines.stream().map(line -> line + "\r\n").collect(Collectors.joining()).getBytes(WINDOWS_1251);
     }
 
     public static void writeToRussianFile(Path path, String text) throws IOException {
