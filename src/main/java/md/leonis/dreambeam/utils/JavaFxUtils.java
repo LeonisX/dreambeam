@@ -43,19 +43,17 @@ public class JavaFxUtils {
     public static void showMainPane(Stage primaryStage) {
         primaryStage.setTitle("DreamBeam");
         try {
-            FXMLLoader loader = new FXMLLoader();
-            loader.setLocation(MainApp.class.getResource(FileUtils.resourcePath + "MainStage.fxml"));
-            loader.setResources(loadBundle());
+            FXMLLoader loader = createLoader("MainStage.fxml");
             rootLayout = loader.load();
             controller = loader.getController();
             Scene scene = new Scene(rootLayout, sceneWidth, sceneHeight);
             scene.getStylesheets().add(MainApp.class.getResource("/css.css").toExternalForm());
             primaryStage.setScene(scene);
-            primaryStage.setOnHiding(event -> {
+            primaryStage.setOnHiding(_ -> {
                 try {
                     controller.saveLogsAndClose();
                     currentPaneController.close();
-                } catch (Exception ignored) {
+                } catch (Exception _) {
                 }
             });
 
@@ -66,6 +64,10 @@ public class JavaFxUtils {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private static FXMLLoader createLoader(String resource) {
+        return new FXMLLoader(MainApp.class.getResource(FileUtils.resourcePath + resource), loadBundle());
     }
 
     private static ResourceBundle loadBundle() {
@@ -88,9 +90,7 @@ public class JavaFxUtils {
     public static void showPane(String resource) {
         Platform.runLater(() -> {
             try {
-                FXMLLoader loader = new FXMLLoader();
-                loader.setLocation(MainApp.class.getResource(FileUtils.resourcePath + resource));
-                loader.setResources(loadBundle());
+                FXMLLoader loader = createLoader(resource);
                 Region innerPane = loader.load();
                 currentPaneController = loader.getController();
                 //if (controller instanceof SubPane) ((SubPane) controller).init();
@@ -106,7 +106,7 @@ public class JavaFxUtils {
         try {
             dimensions.forEach(i -> stage.getIcons()
                     .add(new Image(MainApp.class.getResourceAsStream(String.format("/icons/icon%s.png", i)))));
-        } catch (Exception ignored) {
+        } catch (Exception _) {
         }
     }
 
@@ -149,9 +149,7 @@ public class JavaFxUtils {
                 currentStage = new Stage();
                 currentStage.setTitle(title);
                 setIcons(currentStage);
-                FXMLLoader loader = new FXMLLoader();
-                loader.setLocation(MainApp.class.getResource(FileUtils.resourcePath + resource));
-                loader.setResources(loadBundle());
+                FXMLLoader loader = createLoader(resource);
                 Parent root = loader.load();
                 Scene scene = new Scene(root, width, height);
                 scene.getStylesheets().add(MainApp.class.getResource("/css.css").toExternalForm());

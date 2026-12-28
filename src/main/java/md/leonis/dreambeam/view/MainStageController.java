@@ -34,7 +34,7 @@ public class MainStageController implements Closeable {
         if (Config.user != null) {
             try {
                 logListView.setItems(FXCollections.observableList(FileUtils.readFromFile(FileUtils.getRootDir().resolve(FileUtils.getUserLogFile()))));
-            } catch (IOException ignored) {
+            } catch (IOException _) {
             }
         }
 
@@ -60,7 +60,7 @@ public class MainStageController implements Closeable {
 
         try {
             FileUtils.writeToFile(FileUtils.getRootDir().resolve(Config.user + ".log"), logListView.getItems());
-        } catch (IOException ignored) {
+        } catch (IOException _) {
         }
     }
 

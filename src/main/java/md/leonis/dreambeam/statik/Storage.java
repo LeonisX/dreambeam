@@ -34,8 +34,8 @@ public class Storage {
     public static void readGamesDat(Path path) throws Exception {
         baseHashes = new HashMap<>();
         var pair = Utils.loadShortListHashes(path);
-        baseHashes = pair.getLeft();
-        baseDuplicates = pair.getRight();
+        baseHashes = pair.left();
+        baseDuplicates = pair.right();
     }
 
     public static void calculateBaseHashesAndSave() throws Exception {

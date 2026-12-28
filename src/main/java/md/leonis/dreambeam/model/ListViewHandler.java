@@ -7,7 +7,6 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import md.leonis.dreambeam.model.enums.Style;
 
-import java.util.Arrays;
 import java.util.List;
 
 public class ListViewHandler {
@@ -53,7 +52,7 @@ public class ListViewHandler {
         boolean found = false;
         int skipped = 0;
         for (final Triple<Style, String, Object> item : listView.getItems()) {
-            var string = item.getCenter().toUpperCase();
+            var string = item.center().toUpperCase();
 
             if (string.startsWith(searchString)) {
                 if (mSearchSkip > skipped) {
@@ -87,14 +86,7 @@ public class ListViewHandler {
     }
 
     private int limitScroll(ListView<Triple<Style, String, Object>> listView, int index) {
-        if (index < 0) {
-            index = 0;
-        } else {
-            if (index > listView.getItems().size() - 1) {
-                index = listView.getItems().size() - 1;
-            }
-        }
-        return index;
+        return Math.clamp(index, 0, listView.getItems().size() - 1);
     }
 
     public void sync(Triple<Style, String, Object> row) {
@@ -102,7 +94,7 @@ public class ListViewHandler {
             return;
         }
         listView.setUserData("!");
-        String searchString = (row == null) ? null : row.getCenter();
+        String searchString = (row == null) ? null : row.center();
 
         while (true) {
             searchString = searchString == null ? "" : searchString.toUpperCase();
@@ -113,7 +105,7 @@ public class ListViewHandler {
                 rightListView.getFocusModel().focus(rightIndex);
 
                 var pair = getVisibleRange(listView);
-                int mid = (pair.getLeft() + pair.getRight()) / 2;
+                int mid = (pair.left() + pair.right()) / 2;
                 int diff = leftIndex - mid;
 
                 rightListView.scrollTo(rightIndex - getVisibleCount(listView) / 2 - diff);
@@ -124,7 +116,7 @@ public class ListViewHandler {
                 break;
             }
 
-            List<String> chunks = Arrays.stream(searchString.split(" ")).toList();
+            List<String> chunks = List.of(searchString.split(" "));
             searchString = String.join(" ", chunks.subList(0, chunks.size() - 1));
         }
         listView.setUserData(null);
@@ -132,7 +124,7 @@ public class ListViewHandler {
 
     private boolean find(ListView<Triple<Style, String, Object>> listView, String searchString) {
         for (final Triple<Style, String, Object> item : listView.getItems()) {
-            var string = item.getCenter().toUpperCase();
+            var string = item.center().toUpperCase();
 
             if (string.startsWith(searchString)) {
                 listView.getSelectionModel().select(item);
@@ -144,15 +136,15 @@ public class ListViewHandler {
 
     public int getVisibleCount(ListView<?> listView) {
         var pair = getVisibleRange(listView);
-        return pair.getRight() - pair.getLeft();
+        return pair.right() - pair.left();
     }
 
     public Pair<Integer, Integer> getVisibleRange(ListView<?> listView) {
         try {
             ListViewSkin<?> listViewSkin = (ListViewSkin<?>) listView.getSkin();
-            VirtualFlow<?> vf = (VirtualFlow<?>) listViewSkin.getChildren().get(0);
+            VirtualFlow<?> vf = (VirtualFlow<?>) listViewSkin.getChildren().getFirst();
             return Pair.of(vf.getFirstVisibleCell().getIndex(), vf.getLastVisibleCell().getIndex());
-        } catch (Exception ignored) {
+        } catch (Exception _) {
             return Pair.of(0, 0);
         }
     }

@@ -55,7 +55,7 @@ public class Config {
 
             alcoholPath = properties.getProperty(ALCOHOL_PATH, ALCOHOL_DEFAULT_PATH);
             alcoholDriveLetter = properties.getProperty(ALCOHOL_LETTER, ALCOHOL_DEFAULT_LETTER).toUpperCase();
-        } catch (Exception ignored) {
+        } catch (Exception _) {
         }
     }
 
@@ -66,7 +66,7 @@ public class Config {
             locale = Locale.of("en", "US");
             try {
                 doLoadLanguages();
-            } catch (Exception ignored) {
+            } catch (Exception _) {
             }
         }
     }

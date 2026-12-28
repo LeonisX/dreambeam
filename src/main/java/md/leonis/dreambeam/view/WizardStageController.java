@@ -103,17 +103,17 @@ public class WizardStageController implements Closeable {
         gamesListView.setItems(FXCollections.observableList(games));
 
         //todo было бы хорошо выводить предыдущие результаты
-        languageToggleGroup.selectedToggleProperty().addListener((group, oldToggle, newToggle) -> languageToggleGroupListen());
-        translatorToggleGroup.selectedToggleProperty().addListener((group, oldToggle, newToggle) -> updateTranslator());
-        regionToggleGroup.selectedToggleProperty().addListener((group, oldToggle, newToggle) -> updateRegion());
+        languageToggleGroup.selectedToggleProperty().addListener((_, _, _) -> languageToggleGroupListen());
+        translatorToggleGroup.selectedToggleProperty().addListener((_, _, _) -> updateTranslator());
+        regionToggleGroup.selectedToggleProperty().addListener((_, _, _) -> updateRegion());
 
-        homebrewCheckBox.selectedProperty().addListener((obs, oldValue, newValue) -> updateTags());
-        gdiCheckBox.selectedProperty().addListener((obs, oldValue, newValue) -> updateTags());
+        homebrewCheckBox.selectedProperty().addListener((_, _, _) -> updateTags());
+        gdiCheckBox.selectedProperty().addListener((_, _, _) -> updateTags());
 
-        disksSpinner.valueProperty().addListener((obs, oldValue, newValue) -> updateDisks());
-        diskSpinner.valueProperty().addListener((obs, oldValue, newValue) -> updateDisks());
+        disksSpinner.valueProperty().addListener((_, _, _) -> updateDisks());
+        diskSpinner.valueProperty().addListener((_, _, _) -> updateDisks());
 
-        gamesListView.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue)
+        gamesListView.getSelectionModel().selectedItemProperty().addListener((_, _, _)
                 -> titleTextField.setText(gamesListView.getSelectionModel().getSelectedItem()));
 
         //навигация набором букв
@@ -122,9 +122,9 @@ public class WizardStageController implements Closeable {
 
         badDumpCheckBox.setSelected(Storage.diskImage.isError());
 
-        translatorTextField.textProperty().addListener((observable, oldValue, newValue) -> updateTags());
-        regionTextField.textProperty().addListener((observable, oldValue, newValue) -> updateTags());
-        publisherTextField.textProperty().addListener((observable, oldValue, newValue) -> updateTags());
+        translatorTextField.textProperty().addListener((_, _, _) -> updateTags());
+        regionTextField.textProperty().addListener((_, _, _) -> updateTags());
+        publisherTextField.textProperty().addListener((_, _, _) -> updateTags());
 
         languageToggleGroupListen();
     }

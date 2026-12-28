@@ -112,17 +112,17 @@ public class Utils {
             protected void updateItem(Triple<Style, String, Object> message, boolean empty) {
                 super.updateItem(message, empty);
 
-                if (empty || message == null || message.getCenter() == null) {
+                if (empty || message == null || message.center() == null) {
                     setText(null);
 
                 } else {
                     getStyleClass().removeAll("green", "blue", "fuchsia", "red", "lightgray", "bold");
 
-                    if (Objects.requireNonNull(message.getLeft()) != Style.DEFAULT) {
-                        getStyleClass().add(message.getLeft().getStyle());
+                    if (Objects.requireNonNull(message.left()) != Style.DEFAULT) {
+                        getStyleClass().add(message.left().getStyle());
                     }
 
-                    setText(message.getCenter());
+                    setText(message.center());
                 }
             }
         };

@@ -196,10 +196,10 @@ public class ViewPaneController implements Closeable {
     public void getFirstAndLast(ListView<?> t) {
         try {
             ListViewSkin<?> ts = (ListViewSkin<?>) t.getSkin();
-            VirtualFlow<?> vf = (VirtualFlow<?>) ts.getChildren().get(0);
+            VirtualFlow<?> vf = (VirtualFlow<?>) ts.getChildren().getFirst();
             first = vf.getFirstVisibleCell().getIndex();
             last = vf.getLastVisibleCell().getIndex();
-        } catch (Exception ignored) {
+        } catch (Exception _) {
         }
     }
 

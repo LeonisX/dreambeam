@@ -1,7 +1,6 @@
 package md.leonis.dreambeam.view;
 
 import javafx.application.Platform;
-import javafx.beans.value.ChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -25,7 +24,6 @@ import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
 import java.util.zip.CRC32;
 
@@ -65,14 +63,14 @@ public class BatchStageController implements Closeable {
         isRunning = true;
         stopButton.setDisable(false);
 
-        textArea.textProperty().addListener((ChangeListener<Object>) (observable, oldValue, newValue) -> textArea.setScrollTop(Double.MAX_VALUE));
+        textArea.textProperty().addListener((_, _, _) -> textArea.setScrollTop(Double.MAX_VALUE));
 
         textArea.setText(String.format(tableFormat, "Recognized Image", "Label", "S/N", "TotalSize", "Calc.Size", "CRC32", "Error", "Image Path") + "\n"
                 + String.format(tableFormat, "", "", "", "", "", "", "", "").replace(" ", "-"));
 
         new Thread(() -> {
             try (Stream<Path> stream = Files.walk(Config.batchDirectory.toPath())) {
-                files = stream.map(entry -> isoMatcher.matches(entry.getFileName()) ? entry : null).filter(Objects::nonNull).sorted().toList();
+                files = stream.filter(entry -> isoMatcher.matches(entry.getFileName())).sorted().toList();
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -186,10 +184,8 @@ public class BatchStageController implements Closeable {
 
             textArea.setText(textArea.getText() + "\n" + line);
 
-            if (recognizedImage != null) {
-                if (!imageFile.toString().contains(recognizedImage)) {
-                    JavaFxUtils.log(imageFile + " DIR " + recognizedImage);
-                }
+            if (recognizedImage != null && !imageFile.toString().contains(recognizedImage)) {
+                JavaFxUtils.log(imageFile + " DIR " + recognizedImage);
             }
         }
     }

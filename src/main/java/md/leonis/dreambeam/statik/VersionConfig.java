@@ -25,7 +25,7 @@ public class VersionConfig {
             version = versionRecord.version();
             date = versionRecord.date();
             description = versionRecord.description();
-        } catch (Exception ignored) {
+        } catch (Exception _) {
         }
     }
 

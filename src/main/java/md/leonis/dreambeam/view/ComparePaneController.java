@@ -61,11 +61,11 @@ public class ComparePaneController implements Closeable {
         baseGames = Storage.baseHashes.values().stream().sorted().map(s -> Triple.of(Style.DEFAULT, s, null)).toList();
         userGames = Storage.userHashes.values().stream().sorted().map(s -> Triple.of(Style.DEFAULT, s, null)).toList();
 
-        leftToggleGroup.selectedToggleProperty().addListener((group, oldToggle, newToggle) -> {
+        leftToggleGroup.selectedToggleProperty().addListener((_, _, newToggle) -> {
             leftUser = newToggle.getUserData() != null;
             showLists();
         });
-        rightToggleGroup.selectedToggleProperty().addListener((group, oldToggle, newToggle) -> {
+        rightToggleGroup.selectedToggleProperty().addListener((_, _, newToggle) -> {
             rightUser = newToggle.getUserData() != null;
             showLists();
         });
@@ -81,7 +81,7 @@ public class ComparePaneController implements Closeable {
         //rightListView.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> rightHandler.sync(newValue));
         rightListView.setOnKeyPressed(rightHandler::handle);
 
-        differenceCheckBox.selectedProperty().addListener((obs, oldValue, newValue) -> reactOnCheckBoxes());
+        differenceCheckBox.selectedProperty().addListener((_, _, _) -> reactOnCheckBoxes());
 
         showLists();
     }
@@ -137,11 +137,11 @@ public class ComparePaneController implements Closeable {
                              Map<String, String> sourceHashes, Map<String, String> destinationHashes) {
         var selectedItem = leftListView.getSelectionModel().getSelectedItem();
         String hash = sourceHashes.entrySet().stream()
-                .filter(e -> e.getValue().equals(selectedItem.getCenter())).map(Map.Entry::getKey).findFirst().orElse(null);
+                .filter(e -> e.getValue().equals(selectedItem.center())).map(Map.Entry::getKey).findFirst().orElse(null);
         DiskImage diskImage = sourceFiles.get(hash);
         var files = destinationFiles.values().parallelStream().map(di ->
                         new SavePaneController.Diff(di.getCrc32(), destinationHashes.get(di.getCrc32()), diskImage.calculateDiffPoints(diskImage, di), SavePaneController.Source.BASE))
-                .filter(r -> r.diff() > 0).sorted((d1, d2) -> Double.compare(d2.diff(), d1.diff())).toList();
+                .filter(r -> r.diff() > 0).sorted(Comparator.comparingDouble(SavePaneController.Diff::diff).reversed()).toList();
 
         List<Triple<Style, String, Object>> rightLines = files.stream().map(f -> Triple.of(Style.DEFAULT, String.format("%s (%.2f%%)", f.title(), f.diff()), null)).toList();
 
@@ -180,8 +180,8 @@ public class ComparePaneController implements Closeable {
     }
 
     private Map<String, FileRecord> loadRecords(Triple<Style, String, Object> row, boolean isUser) throws IOException { //todo в перспективе брать из хранилища
-        return new DiskImage(FileUtils.readFromFile(getGamePath(row.getCenter(), isUser))).getCompareRecords().stream()
-                .collect(Collectors.toMap(FileRecord::title, Function.identity(), (v1, v2) -> v1, LinkedHashMap::new));
+        return new DiskImage(FileUtils.readFromFile(getGamePath(row.center(), isUser))).getCompareRecords().stream()
+                .collect(Collectors.toMap(FileRecord::title, Function.identity(), (v1, _) -> v1, LinkedHashMap::new));
     }
 
     public static List<Triple<Style, String, Object>> mapGamesListFull(Map<String, FileRecord> records1, Map<String, FileRecord> records2, boolean diffOnly) {
@@ -191,8 +191,8 @@ public class ComparePaneController implements Closeable {
         List<Triple<Style, String, Object>> result = new ArrayList<>();
 
         for (Pair<FileRecord, FileRecord> pair : table) {
-            FileRecord left = pair.getLeft();
-            FileRecord right = pair.getRight();
+            FileRecord left = pair.left();
+            FileRecord right = pair.right();
             if (left == null) {
                 result.add(Triple.of(Style.LIGHT_GRAY, right.fullTitle(), null));
             } else {
@@ -204,7 +204,7 @@ public class ComparePaneController implements Closeable {
     }
 
     public static List<Pair<FileRecord, FileRecord>> withNullsList(Map<String, FileRecord> left, Map<String, FileRecord> right) {
-        return Stream.concat(left.entrySet().stream(), right.entrySet().stream()).map(Map.Entry::getKey)
+        return Stream.concat(left.keySet().stream(), right.keySet().stream())
                 .distinct().sorted().map(t -> Pair.of(left.get(t), right.get(t))).toList();
     }
 

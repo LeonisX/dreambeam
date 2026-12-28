@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
 import java.util.List;
@@ -19,12 +18,12 @@ public class ManualTests {
         String path = "L:\\_dc_need-to-process\\parovoz\\Dreamcast Scene - PAROVOZ\\";
 
         List<Path> files;
-        try (Stream<Path> stream = Files.walk(Paths.get(path))) {
+        try (Stream<Path> stream = Files.walk(Path.of(path))) {
             files = stream.toList();
         }
 
         List<Path> dirs;
-        try (Stream<Path> stream = Files.walk(Paths.get(path))) {
+        try (Stream<Path> stream = Files.walk(Path.of(path))) {
             dirs = stream.filter(Files::isDirectory).toList();
         }
 

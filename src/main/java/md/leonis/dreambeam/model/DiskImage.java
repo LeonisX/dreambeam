@@ -1,6 +1,5 @@
 package md.leonis.dreambeam.model;
 
-import md.leonis.dreambeam.statik.Storage;
 import md.leonis.dreambeam.utils.BinaryUtils;
 
 import java.io.File;
@@ -44,7 +43,7 @@ public class DiskImage {
     }
 
     public DiskImage(List<String> lines) {
-        this.calculatedSize = Long.parseLong(lines.remove(0).split(" ")[2]); // Total size: 962839979 bytes.
+        this.calculatedSize = Long.parseLong(lines.removeFirst().split(" ")[2]); // Total size: 962839979 bytes.
         this.records = lines.stream().map(FileRecord::parseLine).collect(Collectors.toList());
         calculateSearchMap();
         this.isDirectory = false;
@@ -52,18 +51,18 @@ public class DiskImage {
     }
 
     private void calculateSearchMap() {
-        searchMap = records.stream().collect(Collectors.toMap(FileRecord::title, Function.identity(), (first, second) -> first));
+        searchMap = records.stream().collect(Collectors.toMap(FileRecord::title, Function.identity(), (first, _) -> first));
     }
 
     public List<String> getSaveLines() {
         List<String> lines = records.stream().map(FileRecord::formatRecord).collect(Collectors.toList());
-        lines.add(0, String.format("Total size: %s bytes.", calculatedSize));
+        lines.addFirst(String.format("Total size: %s bytes.", calculatedSize));
         return lines;
     }
 
     public List<FileRecord> getCompareRecords() {
         List<FileRecord> lines = new ArrayList<>(records);
-        lines.add(0, new FileRecord(" size", -1, Long.toString(calculatedSize), false));
+        lines.addFirst(new FileRecord(" size", -1, Long.toString(calculatedSize), false));
         return lines;
     }
 

@@ -42,7 +42,7 @@ public class AuditStageController implements Closeable {
 
     public void userUniqueButtonClick() {
         var uniqueGames = getUserUniqueGames();
-        uniqueGames.add(0, String.format(str("audit.user.unique.records"), uniqueGames.size()));
+        uniqueGames.addFirst(String.format(str("audit.user.unique.records"), uniqueGames.size()));
         uniqueGames.add(1, "");
         textArea.setText(String.join("\n", uniqueGames));
     }
@@ -56,7 +56,7 @@ public class AuditStageController implements Closeable {
     public void userDuplicatesButtonClick() {
         var duplicates = Storage.userDuplicates.entrySet().stream().sorted(Map.Entry.comparingByKey())
                 .map(e -> String.format("%s == %s", e.getKey(), e.getValue())).collect(Collectors.toList());
-        duplicates.add(0, String.format(str("audit.user.duplicates"), duplicates.size()));
+        duplicates.addFirst(String.format(str("audit.user.duplicates"), duplicates.size()));
         duplicates.add(1, "");
         textArea.setText(String.join("\n", duplicates));
     }
@@ -71,7 +71,7 @@ public class AuditStageController implements Closeable {
         });
         List<String> lines = oldTitlesMap.entrySet().stream().sorted(Map.Entry.comparingByKey())
                 .map(e -> String.format(str("audit.texts.comparison"), e.getValue() , e.getKey())).collect(Collectors.toList());
-        lines.add(0, String.format(str("audit.user.old.titles"), oldTitlesMap.size()));
+        lines.addFirst(String.format(str("audit.user.old.titles"), oldTitlesMap.size()));
         lines.add(1, "");
         textArea.setText(String.join("\n", lines));
 
@@ -81,7 +81,7 @@ public class AuditStageController implements Closeable {
     public void baseDuplicatesButtonClick() {
         var duplicates = Storage.baseDuplicates.entrySet().stream().sorted(Map.Entry.comparingByKey())
                 .map(e -> String.format("%s == %s", e.getKey(), e.getValue())).collect(Collectors.toList());
-        duplicates.add(0, String.format(str("audit.base.duplicates"), duplicates.size()));
+        duplicates.addFirst(String.format(str("audit.base.duplicates"), duplicates.size()));
         duplicates.add(1, "");
         textArea.setText(String.join("\n", duplicates));
     }
@@ -94,7 +94,7 @@ public class AuditStageController implements Closeable {
                 lines.add(key);
             }
         });
-        lines.add(0, String.format(str("audit.base.unused.texts"), lines.size()));
+        lines.addFirst(String.format(str("audit.base.unused.texts"), lines.size()));
         lines.add(1, "");
         textArea.setText(String.join("\n", lines));
     }

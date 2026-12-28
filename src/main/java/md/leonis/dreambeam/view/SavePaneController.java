@@ -16,6 +16,7 @@ import md.leonis.dreambeam.utils.StringUtils;
 import java.io.Closeable;
 import java.io.IOException;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -70,14 +71,14 @@ public class SavePaneController implements Closeable {
         okLabel.setText(recognizedUser ? str("save.user.disk.recognized") : str("save.base.disk.recognized"));
         okHBox.setVisible(recognized);
 
-        titleTextField.textProperty().addListener((obs, old, nev) -> {
+        titleTextField.textProperty().addListener((_, _, nev) -> {
             name = nev;
             saveButton.setDisable(StringUtils.isBlank(titleTextField.getText()));
         });
 
         similarTableView.getSortOrder().add(diffTableColumn);
         similarTableView.getSelectionModel().selectedItemProperty()
-                .addListener((obs, oldValue, newValue) -> titleTextField.setText(newValue.title));
+                .addListener((_, _, newValue) -> titleTextField.setText(newValue.title));
 
         titleTableColumn.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(cellData.getValue().title()));
         diffTableColumn.setCellValueFactory(cellData -> new ReadOnlyStringWrapper(String.format("%.2f%%", cellData.getValue().diff())));
@@ -99,7 +100,7 @@ public class SavePaneController implements Closeable {
 
         } else if (FileUtils.exists(FileUtils.getUserFile(name))) {
             var buttonType = JavaFxUtils.showConfirmation(str("save.user.image.exists"), str("save.overwrite"), name);
-            if (buttonType.isPresent() && buttonType.get().equals(ButtonType.OK)) {
+            if (buttonType.filter(ButtonType.OK::equals).isPresent()) {
                 logSave();
                 saveAndClose();
             }
@@ -172,13 +173,13 @@ public class SavePaneController implements Closeable {
     public List<Diff> calculateDiffPoints(Collection<DiskImage> files, Map<String, String> hashes, Source source) {
         return files.parallelStream().map(diskImage ->
                 new Diff(diskImage.getCrc32(), hashes.get(diskImage.getCrc32()), Storage.diskImage.calculateDiffPoints(Storage.diskImage, diskImage), source))
-                .filter(r -> r.diff() > 0).sorted((d1, d2) -> Double.compare(d2.diff(), d1.diff())).collect(Collectors.toList());
+                .filter(r -> r.diff() > 0).sorted(Comparator.comparingDouble(Diff::diff).reversed()).collect(Collectors.toList());
     }
 
     private void sleep() {
         try {
             Thread.sleep(50);
-        } catch (InterruptedException ignored) {
+        } catch (InterruptedException _) {
         }
     }
 

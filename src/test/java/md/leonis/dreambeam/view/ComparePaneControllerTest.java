@@ -36,7 +36,7 @@ class ComparePaneControllerTest {
     }
 
     private String formatResult(List<Pair<FileRecord, FileRecord>> games) {
-        return String.join("\n", games.stream().map(g -> notNull(g.getLeft()) + " == " + notNull(g.getRight())).toList());
+        return String.join("\n", games.stream().map(g -> notNull(g.left()) + " == " + notNull(g.right())).toList());
     }
 
     private String notNull(FileRecord record) {

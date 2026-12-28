@@ -65,9 +65,9 @@ public class StatsStageController implements Closeable {
         leftListView.setCellFactory(Utils::colorLines2);
         rightListView.setCellFactory(Utils::colorLines2);
 
-        differenceCheckBox.selectedProperty().addListener((obs, oldValue, newValue) -> compare());
+        differenceCheckBox.selectedProperty().addListener((_, _, _) -> compare());
 
-        filterToggleGroup.selectedToggleProperty().addListener((group, oldToggle, newToggle) -> compare());
+        filterToggleGroup.selectedToggleProperty().addListener((_, _, _) -> compare());
 
         compare();
     }
@@ -124,11 +124,11 @@ public class StatsStageController implements Closeable {
         rightListView.setItems(FXCollections.observableList(Objects.requireNonNull(rightLines)));
 
         var leftHandler = new ListViewHandler(leftListView, rightListView);
-        leftListView.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> leftHandler.sync(newValue));
+        leftListView.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> leftHandler.sync(newValue));
         leftListView.setOnKeyPressed(leftHandler::handle);
 
         var rightHandler = new ListViewHandler(rightListView, leftListView);
-        rightListView.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> rightHandler.sync(newValue));
+        rightListView.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> rightHandler.sync(newValue));
         rightListView.setOnKeyPressed(rightHandler::handle);
 
         long baseBest = baseFilteredGames.stream().filter(g -> g.contains("[!]")).count();
@@ -153,9 +153,9 @@ public class StatsStageController implements Closeable {
     public static List<Triple<Style, String, Object>> withNullsList(List<Pair<String, String>> table, boolean diffOnly) {
         List<Triple<Style, String, Object>> result = new ArrayList<>();
 
-        for (Pair<String, String> stringStringPair : table) {
-            String left = stringStringPair.getLeft();
-            String right = stringStringPair.getRight();
+        for (Pair<String, String> pair : table) {
+            String left = pair.left();
+            String right = pair.right();
             if (left == null) {
                 if (!diffOnly) {
                     result.add(Triple.of(Style.LIGHT_GRAY, right, null));

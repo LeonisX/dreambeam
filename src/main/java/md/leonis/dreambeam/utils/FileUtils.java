@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +16,8 @@ import java.util.stream.Stream;
 public class FileUtils {
 
     public static final String resourcePath = "/fxml/";
+
+    private static final Charset WINDOWS_1251 = Charset.forName("windows-1251");
 
     public static Path getUserLogFile() {
         return getRootDir().resolve(Config.user + ".log");
@@ -59,7 +60,7 @@ public class FileUtils {
     }
 
     public static Path getRootDir() {
-        return Paths.get(".");
+        return Path.of(".");
     }
 
     public static List<Path> listFiles(File folder) throws IOException {
@@ -96,12 +97,12 @@ public class FileUtils {
 
     public static List<String> readFromFile(Path path) throws IOException {
         //todo сконвертировать текста в юникод. то же касается и образов кстати, берзерк - есть русские пути
-        return Files.readAllLines(path, Charset.forName("windows-1251"));
+        return Files.readAllLines(path, WINDOWS_1251);
     }
 
     public static List<String> readFromRussianFile(Path path) throws IOException {
         //todo сконвертировать текста в юникод. то же касается и образов кстати, берзерк - есть русские пути
-        return Files.readAllLines(path, Charset.forName("windows-1251"));
+        return Files.readAllLines(path, WINDOWS_1251);
     }
 
     public static void writeToFile(Path path, List<String> lines) throws IOException {
@@ -112,13 +113,13 @@ public class FileUtils {
     public static void writeToRussianFile(Path path, String text) throws IOException {
         //todo сконвертировать текста в юникод.
         createDirectories(path.getParent());
-        Files.writeString(path, text, Charset.forName("windows-1251"));
+        Files.writeString(path, text, WINDOWS_1251);
     }
 
     public static void renameFileSilently(Path source, Path target) {
         try {
             renameFile(source, target);
-        } catch (IOException ignored) {
+        } catch (IOException _) {
         }
     }
 
@@ -133,7 +134,7 @@ public class FileUtils {
     public static void deleteSilently(Path path) {
         try {
             Files.deleteIfExists(path);
-        } catch (IOException ignored) {
+        } catch (IOException _) {
         }
     }
 }

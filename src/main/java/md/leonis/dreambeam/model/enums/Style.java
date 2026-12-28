@@ -33,5 +33,5 @@ public enum Style {
         return Arrays.stream(Style.values()).filter(s -> s.getPrefix().equals(prefix)).findFirst().orElse(Style.DEFAULT);
     }
 
-    public static final List<String> prefs = Arrays.stream(Style.values()).filter(s -> !s.equals(Style.DEFAULT)).map(s -> s.prefix).toList();
+    public static final List<String> prefs = Arrays.stream(Style.values()).filter(s -> s != Style.DEFAULT).map(s -> s.prefix).toList();
 }

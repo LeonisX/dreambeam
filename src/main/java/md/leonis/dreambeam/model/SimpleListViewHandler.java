@@ -6,9 +6,7 @@ import javafx.scene.control.skin.VirtualFlow;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import md.leonis.dreambeam.model.enums.Style;
-import md.leonis.dreambeam.utils.Utils;
 
-import java.util.Arrays;
 import java.util.List;
 
 //https://stackoverflow.com/questions/14357515/javafx-close-window-on-pressing-esc
@@ -89,14 +87,7 @@ public class SimpleListViewHandler<T> {
     }
 
     private int limitScroll(ListView<T> listView, int index) {
-        if (index < 0) {
-            index = 0;
-        } else {
-            if (index > listView.getItems().size() - 1) {
-                index = listView.getItems().size() - 1;
-            }
-        }
-        return index;
+        return Math.clamp(index, 0, listView.getItems().size() - 1);
     }
 
     public void sync(String searchString) {
@@ -114,7 +105,7 @@ public class SimpleListViewHandler<T> {
                 rightListView.getFocusModel().focus(rightIndex);
 
                 var pair = getVisibleRange(listView);
-                int mid = (pair.getLeft() + pair.getRight()) / 2;
+                int mid = (pair.left() + pair.right()) / 2;
                 int diff = leftIndex - mid;
 
                 rightListView.scrollTo(rightIndex - getVisibleCount(listView) / 2 - diff);
@@ -125,7 +116,7 @@ public class SimpleListViewHandler<T> {
                 break;
             }
 
-            List<String> chunks = Arrays.stream(searchString.split(" ")).toList();
+            List<String> chunks = List.of(searchString.split(" "));
             searchString = String.join(" ", chunks.subList(0, chunks.size() - 1));
         }
         listView.setUserData(null);
@@ -154,15 +145,15 @@ public class SimpleListViewHandler<T> {
 
     public int getVisibleCount(ListView<?> listView) {
         var pair = getVisibleRange(listView);
-        return pair.getRight() - pair.getLeft();
+        return pair.right() - pair.left();
     }
 
     public Pair<Integer, Integer> getVisibleRange(ListView<?> listView) {
         try {
             ListViewSkin<?> listViewSkin = (ListViewSkin<?>) listView.getSkin();
-            VirtualFlow<?> vf = (VirtualFlow<?>) listViewSkin.getChildren().get(0);
+            VirtualFlow<?> vf = (VirtualFlow<?>) listViewSkin.getChildren().getFirst();
             return Pair.of(vf.getFirstVisibleCell().getIndex(), vf.getLastVisibleCell().getIndex());
-        } catch (Exception ignored) {
+        } catch (Exception _) {
             return Pair.of(0, 0);
         }
     }

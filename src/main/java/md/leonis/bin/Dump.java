@@ -3,11 +3,9 @@ package md.leonis.bin;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.math.BigInteger;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 
 public class Dump {
@@ -48,7 +46,7 @@ public class Dump {
     }
 
     public void saveToFile(String file) throws IOException {
-        saveToFile(Paths.get(file));
+        saveToFile(Path.of(file));
     }
 
     public void saveToFile(File file) throws IOException {
@@ -137,135 +135,42 @@ public class Dump {
 
     // 2 bytes
     public int getWord() {
-        int result;
-        switch (byteOrder) {
-            case LITTLE_ENDIAN:
-                result = Byte.toUnsignedInt(dump[index]);
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256;
-                index++;
-                break;
-            default:
-                result = Byte.toUnsignedInt(dump[index]) * 256;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]);
-                index++;
-                break;
-        }
-        return result;
+        return switch (byteOrder) {
+            case LITTLE_ENDIAN -> getByte() + getByte() * 256;
+            case BIG_ENDIAN -> getByte() * 256 + getByte();
+        };
     }
 
     // 2 bytes
     public int getWord3() {
-        int result;
-        switch (byteOrder) {
-            case LITTLE_ENDIAN:
-                result = Byte.toUnsignedInt(dump[index]);
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256 * 256;
-                index++;
-                break;
-            default:
-                result = Byte.toUnsignedInt(dump[index]) * 256 * 256;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]);
-                index++;
-                break;
-        }
-        return result;
+        return switch (byteOrder) {
+            case LITTLE_ENDIAN -> getByte() + getByte() * 256 + getByte() * 256 * 256;
+            case BIG_ENDIAN -> getByte() * 256 * 256 + getByte() * 256 + getByte();
+        };
     }
 
     // 4 bytes
     public long getLongWord() {
-        long result;
-        switch (byteOrder) {
-            case LITTLE_ENDIAN:
-                result = Byte.toUnsignedInt(dump[index]);
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256L;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256 * 256L;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256 * 256 * 256L;
-                index++;
-                break;
-            default:
-                result = Byte.toUnsignedInt(dump[index]) * 256 * 256 * 256L;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256 * 256L;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256L;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]);
-                index++;
-                break;
-        }
-        return result;
+        return switch (byteOrder) {
+            case LITTLE_ENDIAN ->
+                    getByte() + getByte() * 256L + getByte() * 256L * 256 + getByte() * 256L * 256 * 256;
+            case BIG_ENDIAN ->
+                    getByte() * 256L * 256 * 256 + getByte() * 256L * 256 + getByte() * 256L + getByte();
+        };
     }
 
     // 5 bytes
     public long getLongWord5() {
-        long result;
-        switch (byteOrder) {
-            case LITTLE_ENDIAN:
-                result = Byte.toUnsignedInt(dump[index]);
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256L;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256L * 256;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256L * 256 * 256;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256L * 256 * 256 * 256;
-                index++;
-                break;
-            default:
-                result = Byte.toUnsignedInt(dump[index]) * 256L * 256 * 256 * 256;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256L * 256 * 256;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256L * 256;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]) * 256L;
-                index++;
-                result += Byte.toUnsignedInt(dump[index]);
-                index++;
-                break;
-        }
-        return result;
+        return switch (byteOrder) {
+            case LITTLE_ENDIAN -> getByte() + getByte() * 256L + getByte() * 256L * 256
+                    + getByte() * 256L * 256 * 256 + getByte() * 256L * 256 * 256 * 256;
+            case BIG_ENDIAN -> getByte() * 256L * 256 * 256 * 256 + getByte() * 256L * 256 * 256
+                    + getByte() * 256L * 256 + getByte() * 256L + getByte();
+        };
     }
 
     public String getLongWordS() {
-        BigInteger result = BigInteger.valueOf(0L);
-        switch (byteOrder) {
-            case LITTLE_ENDIAN:
-                result = result.add(BigInteger.valueOf(Byte.toUnsignedInt(dump[index])));
-                index++;
-                result = result.add(BigInteger.valueOf(Byte.toUnsignedInt(dump[index]) * 256L));
-                index++;
-                result = result.add(BigInteger.valueOf(Byte.toUnsignedInt(dump[index]) * 256 * 256L));
-                index++;
-                BigInteger v = BigInteger.valueOf(Byte.toUnsignedInt(dump[index]) * 256 * 256L);
-                result = result.add(v.multiply(BigInteger.valueOf(256)));
-                index++;
-                break;
-            default:
-                BigInteger w = BigInteger.valueOf(Byte.toUnsignedInt(dump[index]) * 256 * 256L);
-                result = w.multiply(BigInteger.valueOf(256));
-                index++;
-                result = result.add(BigInteger.valueOf(Byte.toUnsignedInt(dump[index]) * 256 * 256L));
-                index++;
-                result = result.add(BigInteger.valueOf(Byte.toUnsignedInt(dump[index]) * 256L));
-                index++;
-                result = result.add(BigInteger.valueOf(Byte.toUnsignedInt(dump[index])));
-                index++;
-                break;
-        }
-        return result.toString();
+        return Long.toString(getLongWord());
     }
 
     /*public int getInt64() {
@@ -360,14 +265,14 @@ public class Dump {
         byte byte1 = (byte) (value >>> 8);
         byte byte2 = (byte) (value);
         switch (byteOrder) {
-            case BIG_ENDIAN:
+            case BIG_ENDIAN -> {
                 setByte(byte1);
                 setByte(byte2);
-                break;
-            default:
+            }
+            case LITTLE_ENDIAN -> {
                 setByte(byte2);
                 setByte(byte1);
-                break;
+            }
         }
     }
 
@@ -378,18 +283,18 @@ public class Dump {
         byte byte3 = (byte) (value >>> 8);
         byte byte4 = (byte) (value);
         switch (byteOrder) {
-            case BIG_ENDIAN:
+            case BIG_ENDIAN -> {
                 setByte(byte1);
                 setByte(byte2);
                 setByte(byte3);
                 setByte(byte4);
-                break;
-            default:
+            }
+            case LITTLE_ENDIAN -> {
                 setByte(byte4);
                 setByte(byte3);
                 setByte(byte2);
                 setByte(byte1);
-                break;
+            }
         }
     }
 
@@ -572,7 +477,7 @@ public class Dump {
         for (int i = 0; i < sample.length; i++) {
             try {
                 sample[i] = Integer.parseInt(data.substring(i * 2, i * 2 + 2), 16);
-            } catch (Exception e) {
+            } catch (Exception _) {
                 sample[i] = Integer.MAX_VALUE;
             }
         }
@@ -612,20 +517,14 @@ public class Dump {
 
         setIndex(index + firstIndex);
 
-        switch (maskLength) {
-            case 1:
-                return getByte();
-            case 2:
-                return getWord();
-            case 3:
-                return getWord3();
-            case 4:
-                return getLongWord();
-            case 5:
-                return getLongWord5();
-            default:
-                throw new RuntimeException("Bad or not supported mask length: " + maskLength);
-        }
+        return switch (maskLength) {
+            case 1 -> getByte();
+            case 2 -> getWord();
+            case 3 -> getWord3();
+            case 4 -> getLongWord();
+            case 5 -> getLongWord5();
+            default -> throw new RuntimeException("Bad or not supported mask length: " + maskLength);
+        };
     }
 
     private int getFirstIndex(int[] sample) {

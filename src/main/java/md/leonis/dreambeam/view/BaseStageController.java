@@ -38,10 +38,10 @@ public class BaseStageController implements Closeable {
 
     @FXML
     private void initialize() {
-        JavaFxUtils.currentStage.setOnHiding(e -> showText(""));
+        JavaFxUtils.currentStage.setOnHiding(_ -> showText(""));
 
         gamesListView.setCellFactory(Utils::colorSimpleLines);
-        gamesListView.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> showText(newValue));
+        gamesListView.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> showText(newValue));
 
         //навигация набором букв
         var handler = new SimpleListViewHandler<>(gamesListView, null);
