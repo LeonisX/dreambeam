@@ -53,10 +53,7 @@ public class MainStageController implements Closeable {
     }
 
     public void saveLogsAndClose() {
-        log("");
-        log(Storage.HR);
-        log(String.format("%s %s", str("main.log.finish"), Instant.now()));
-        log(Storage.HR);
+        addFinishLines();
 
         try {
             FileUtils.writeToFile(FileUtils.getRootDir().resolve(Config.user + ".log"), logListView.getItems());
@@ -64,11 +61,21 @@ public class MainStageController implements Closeable {
         }
     }
 
+    // Not log(): it adds lines later, when the file is already written
+    void addFinishLines() {
+        addLine("");
+        addLine(Storage.HR);
+        addLine(String.format("%s %s", str("main.log.finish"), Instant.now()));
+        addLine(Storage.HR);
+    }
+
     public void log(String message) {
-        Platform.runLater(() -> {
-            logListView.getItems().add(message);
-            logListView.scrollTo(logListView.getItems().size());
-        });
+        Platform.runLater(() -> addLine(message));
+    }
+
+    private void addLine(String message) {
+        logListView.getItems().add(message);
+        logListView.scrollTo(logListView.getItems().size());
     }
 
     public void showDiskNameWizard() {
