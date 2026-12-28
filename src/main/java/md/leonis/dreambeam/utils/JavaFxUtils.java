@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.function.Predicate;
 
 import static md.leonis.dreambeam.statik.Config.str;
 
@@ -232,14 +233,14 @@ public class JavaFxUtils {
         return alert.showAndWait();
     }
 
-    public static Optional<String> showInputDialog(String title, String header, String content) {
+    public static Optional<String> showInputDialog(String title, String header, String content, Predicate<String> validator) {
         TextInputDialog dialog = new TextInputDialog();
         dialog.setTitle(title);
         dialog.setHeaderText(header);
         dialog.setContentText(content);
-        // Empty text can't be entered, but the dialog can always be cancelled
+        // Wrong text can't be entered, but the dialog can always be cancelled
         dialog.getDialogPane().lookupButton(ButtonType.OK).disableProperty().bind(
-                Bindings.createBooleanBinding(() -> StringUtils.isBlank(dialog.getEditor().getText()), dialog.getEditor().textProperty()));
+                Bindings.createBooleanBinding(() -> !validator.test(dialog.getEditor().getText()), dialog.getEditor().textProperty()));
 
         return dialog.showAndWait();
     }

@@ -9,8 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 class FileUtilsTest {
 
@@ -48,6 +47,20 @@ class FileUtilsTest {
 
         assertEquals("1", Files.readString(dir.resolve("Game 1")));
         assertEquals("2", Files.readString(dir.resolve("Game 2")));
+    }
+
+    @Test
+    void isValidUserName() {
+        for (String name : List.of("Leonis", " Leonis ", "Леонис", "Leonis X", "R.G. DC", "Console", "Com", "Based")) {
+            assertTrue(FileUtils.isValidUserName(name), name);
+        }
+
+        assertFalse(FileUtils.isValidUserName(null));
+        for (String name : List.of("", "  ", "a:b", "a/b", "a\\b", "a?", "*", "<a>", "a|b", "a\"b", "a\tb", ".", "..", "Leonis.",
+                "con", "NUL", "com1", "LPT1.txt", "Base", "base", " BASE ")) {
+            assertFalse(FileUtils.isValidUserName(name), name);
+        }
+        assertFalse(FileUtils.isValidUserName("pom.xml")); // There is a file with this name
     }
 
     // Real names, with the letter case as on the disk

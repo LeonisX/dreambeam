@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -17,10 +18,26 @@ public class FileUtils {
 
     public static final String resourcePath = "/fxml/";
 
+    // Characters and device names forbidden in Windows, a dot at the end
+    private static final Pattern WRONG_FILE_NAME = Pattern.compile(
+            ".*[<>:\"/\\\\|?*\\p{Cntrl}].*|.*\\.|(con|prn|aux|nul|com\\d|lpt\\d)(\\..*)?", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+
     private static final Charset WINDOWS_1251 = Charset.forName("windows-1251");
 
     public static Path getUserLogFile() {
         return getRootDir().resolve(Config.user + ".log");
+    }
+
+    // The user has a directory and a log file with this name
+    public static boolean isValidUserName(String name) {
+        if (StringUtils.isBlank(name)) {
+            return false;
+        }
+        name = name.trim();
+
+        return !WRONG_FILE_NAME.matcher(name).matches()
+                && !name.equalsIgnoreCase(getBaseDir().getFileName().toString())
+                && !Files.isRegularFile(getRootDir().resolve(name));
     }
 
     public static Path getUserFile(String fileName) {
