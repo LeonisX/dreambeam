@@ -120,7 +120,8 @@ public class WizardStageController implements Closeable {
         var handler = new SimpleListViewHandler<>(gamesListView, null);
         gamesListView.setOnKeyPressed(handler::handle);
 
-        badDumpCheckBox.setSelected(Storage.diskImage.isError());
+        // The wizard can be opened from the menu, when no disk is scanned yet
+        badDumpCheckBox.setSelected(Storage.diskImage != null && Storage.diskImage.isError());
 
         translatorTextField.textProperty().addListener((_, _, _) -> updateTags());
         regionTextField.textProperty().addListener((_, _, _) -> updateTags());
@@ -176,17 +177,23 @@ public class WizardStageController implements Closeable {
             tags.add("GDI");
         }
 
-        tagsTextField.setText(tags.stream().map(t -> "(" + t + ")").collect(Collectors.joining(" ")));
+        tagsTextField.setText(formatTags(tags));
+    }
+
+    // Unknown translator, region or publisher is "(-)", as in the base
+    static String formatTags(List<String> tags) {
+        return tags.stream().map(t -> StringUtils.isBlank(t) ? "(-)" : "(" + t.trim() + ")").collect(Collectors.joining(" "));
     }
 
     private void updateDisks() {
         showDisks();
 
-        if (disksSpinner.getValue() > 0) {
-            disksTextField.setText(String.format("(Disk %s of %s)", diskSpinner.getValue(), disksSpinner.getValue()));
-        } else {
-            disksTextField.setText("");
-        }
+        disksTextField.setText(formatDisks(diskSpinner.getValue(), disksSpinner.getValue()));
+    }
+
+    // "Disc", not "Disk": all names in the base are written this way
+    static String formatDisks(int disk, int disks) {
+        return disks > 1 ? String.format("(Disc %s of %s)", disk, disks) : "";
     }
 
     private void showDisks() {
