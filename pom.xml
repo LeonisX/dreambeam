@@ -89,13 +89,15 @@
                     <mainClass>${mainClass}</mainClass>
                     <!--<linkerArgs>awt.lib</linkerArgs>-->
                     <resourcesList>
-                        <list>app.properties</list>
+                        <list>version.properties</list>
                         <list>languages_en_US.properties</list>
                         <list>languages_ru_RU.properties</list>
                         <list>icons.icon16.png</list>
                         <list>icons.icon20.png</list>
                         <list>icons.icon24.png</list>
                         <list>icons.icon32.png</list>
+                        <list>icons.icon40.png</list>
+                        <list>icons.icon48.png</list>
                         <list>icons.icon64.png</list>
                         <list>icons.icon128.png</list>
                         <list>icons.icon256.png</list>
@@ -109,13 +111,16 @@
                         <list>md.leonis.dreambeam.view.AboutStageController</list>
                         <list>md.leonis.dreambeam.view.AuditStageController</list>
                         <list>md.leonis.dreambeam.view.BaseStageController</list>
+                        <list>md.leonis.dreambeam.view.BatchStageController</list>
                         <list>md.leonis.dreambeam.view.ComparePaneController</list>
                         <list>md.leonis.dreambeam.view.MainStageController</list>
                         <list>md.leonis.dreambeam.view.PrimaryPaneController</list>
                         <list>md.leonis.dreambeam.view.SavePaneController</list>
+                        <list>md.leonis.dreambeam.view.SettingsStageController</list>
                         <list>md.leonis.dreambeam.view.StatsStageController</list>
                         <list>md.leonis.dreambeam.view.ViewPaneController</list>
                         <list>md.leonis.dreambeam.view.WizardStageController</list>
+                        <list>javafx.scene.control.ComboBox</list>
                         <list>javafx.scene.control.Hyperlink</list>
                         <list>javafx.scene.control.Menu</list>
                         <list>javafx.scene.control.MenuBar</list>
@@ -125,6 +130,9 @@
                         <list>javafx.scene.control.Separator</list>
                         <list>javafx.scene.control.SeparatorMenuItem</list>
                         <list>javafx.scene.control.Spinner</list>
+                        <list>javafx.scene.control.TableColumn</list>
+                        <list>javafx.scene.control.TableView</list>
+                        <list>javafx.scene.control.TextInputControl</list>
                         <list>javafx.scene.control.TitledPane</list>
                         <list>javafx.scene.image.Image</list>
                         <list>javafx.scene.image.ImageView</list>
