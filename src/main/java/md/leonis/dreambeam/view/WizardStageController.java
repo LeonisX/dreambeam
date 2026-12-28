@@ -27,6 +27,7 @@ public class WizardStageController implements Closeable {
     public RadioButton engRadioButton;
     public RadioButton freRadioButton;
     public RadioButton spaRadioButton;
+    public RadioButton nonRusRadioButton;
 
     public TitledPane translatorTitledPane;
     public RadioButton kudosRadioButton;
@@ -77,6 +78,7 @@ public class WizardStageController implements Closeable {
         engRadioButton.setUserData("Eng");
         freRadioButton.setUserData("Fre");
         spaRadioButton.setUserData("Spa");
+        nonRusRadioButton.setUserData("Non-Rus");
 
         kudosRadioButton.setUserData("Kudos");
         vectorRadioButton.setUserData("Vector");
@@ -132,10 +134,14 @@ public class WizardStageController implements Closeable {
     }
 
     private void languageToggleGroupListen() {
-        RadioButton button = (RadioButton) languageToggleGroup.getSelectedToggle();
-        translatorTitledPane.setVisible(button.equals(rusRadioButton));
-        regionTitledPane.setVisible(!button.equals(rusRadioButton));
+        translatorTitledPane.setVisible(isRussianRelease());
+        regionTitledPane.setVisible(!isRussianRelease());
         updateTags();
+    }
+
+    // Non-Rus disks are named like Rus ones: with a translator instead of a region and a publisher
+    private boolean isRussianRelease() {
+        return rusRadioButton.isSelected() || nonRusRadioButton.isSelected();
     }
 
     private void updateTranslator() {
@@ -161,7 +167,7 @@ public class WizardStageController implements Closeable {
         RadioButton languageButton = (RadioButton) languageToggleGroup.getSelectedToggle();
         String language = languageButton.getUserData().toString();
 
-        if (language.equals("Rus")) {
+        if (isRussianRelease()) {
             tags.add(language);
             tags.add(translatorTextField.getText());
         } else {

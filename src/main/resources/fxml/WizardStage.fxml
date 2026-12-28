@@ -54,6 +54,7 @@
                         <RadioButton fx:id="engRadioButton" mnemonicParsing="false" text="Eng" toggleGroup="$languageToggleGroup" />
                         <RadioButton fx:id="freRadioButton" mnemonicParsing="false" text="Fre" toggleGroup="$languageToggleGroup" />
                         <RadioButton fx:id="spaRadioButton" mnemonicParsing="false" text="Spa" toggleGroup="$languageToggleGroup" />
+                        <RadioButton fx:id="nonRusRadioButton" mnemonicParsing="false" text="Non-Rus" toggleGroup="$languageToggleGroup" />
                   <padding>
                      <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
                   </padding>
