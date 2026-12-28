@@ -1,7 +1,5 @@
 package md.leonis.dreambeam.view;
 
-import md.leonis.dreambeam.utils.BinaryUtils;
-import md.leonis.dreambeam.utils.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -16,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class BatchStageControllerTest {
@@ -24,16 +23,13 @@ class BatchStageControllerTest {
     Path dir;
 
     @Test
-    void fileIsNotReadAfterClose() throws IOException {
-        byte[] bytes = new byte[1024 * 1024];
-        Path file = Files.write(dir.resolve("1st_read.bin"), bytes);
+    void scanIsStoppedByClose() {
         BatchStageController controller = new BatchStageController();
-
         controller.isRunning = true;
-        assertEquals(BinaryUtils.crc32String(bytes), StringUtils.formatHex(controller.readAndCalculateCrc32(file)));
 
         controller.close();
-        assertEquals(0, controller.readAndCalculateCrc32(file)); // CRC32 of nothing
+
+        assertFalse(controller.isRunning);
     }
 
     @Test

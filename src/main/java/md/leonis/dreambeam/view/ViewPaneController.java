@@ -25,15 +25,10 @@ import md.leonis.dreambeam.utils.Utils;
 
 import java.io.Closeable;
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.zip.CRC32;
 
 import static md.leonis.dreambeam.statik.Config.str;
 
@@ -56,7 +51,7 @@ public class ViewPaneController implements Closeable {
 
     private Timeline timeline;
 
-    private volatile boolean breaked;
+    volatile boolean breaked;
     private volatile boolean error;
 
     @FXML
@@ -110,6 +105,7 @@ public class ViewPaneController implements Closeable {
                     JavaFxUtils.log(String.format("!%s: %s: %s", file, e.getClass().getSimpleName(), e.getMessage()));
                 }
                 totalSize += size;
+                final long fileSize = size;
 
                 String currentFile = diskImage.getViewFileName(file);
 
@@ -119,26 +115,16 @@ public class ViewPaneController implements Closeable {
                 });
 
                 try {
-                    String newSrc32 = StringUtils.formatHex(readAndCalculateCrc32(file, size));
+                    String crc32 = StringUtils.formatHex(BinaryUtils.crc32(file, size, () -> !breaked, completed -> {
+                        double percents = completed * 1.0 / fileSize;
+                        Platform.runLater(() -> fileProgressBar.setProgress(percents));
+                    }));
 
                     if (breaked) {
                         break;
                     }
 
-                    byte[] bytes = Files.readAllBytes(file); //todo удалить если всё совпадает с новым методом
-
-                    //сравнивать на всякий случай с size
-                    if (bytes.length != size) {
-                        throw new RuntimeException(String.format("%s: %s: %s != %s !", file, str("view.size.is.different.error"), bytes.length, size));
-                    }
-
-                    String oldCrc32 = BinaryUtils.crc32String(bytes);
-
-                    if (!newSrc32.equals(oldCrc32)) {
-                        System.out.println("!!! " + newSrc32 + " != " + oldCrc32);
-                    }
-
-                    diskImage.getRecords().set(i, new FileRecord(currentFile, bytes.length, newSrc32, false));
+                    diskImage.getRecords().set(i, new FileRecord(currentFile, size, crc32, false));
 
                     double percents = i * 1.0 / diskImage.getFiles().size();
                     Platform.runLater(() -> {
@@ -179,25 +165,6 @@ public class ViewPaneController implements Closeable {
                 });
             }
         }).start();
-    }
-
-    public int readAndCalculateCrc32(Path path, long size) throws IOException {
-        CRC32 crc = new CRC32();
-        try (SeekableByteChannel ch = Files.newByteChannel(path, StandardOpenOption.READ)) {
-            ByteBuffer bf = ByteBuffer.allocate(1024 * 128);
-            int completed = 0;
-            while (!breaked && ch.read(bf) > 0) {
-                bf.flip();
-                var array = Arrays.copyOf(bf.array(), bf.remaining());
-                completed += array.length;
-                double percents = completed * 1.0 / size;
-                Platform.runLater(() -> fileProgressBar.setProgress(percents));
-                crc.update(array);
-                bf.clear();
-            }
-        }
-
-        return (int) crc.getValue();
     }
 
     private void refreshControls(int i) {

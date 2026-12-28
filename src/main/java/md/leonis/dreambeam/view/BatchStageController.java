@@ -18,15 +18,11 @@ import md.leonis.dreambeam.utils.StringUtils;
 import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.channels.SeekableByteChannel;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.zip.CRC32;
 
 import static md.leonis.dreambeam.statik.Config.str;
 
@@ -193,26 +189,14 @@ public class BatchStageController implements Closeable {
             Platform.runLater(() -> fileLabel.setText(String.format("[%s of %s] %s", finalI, diskImage.getFiles().size(), file)));
 
             try {
-                String newSrc32 = StringUtils.formatHex(readAndCalculateCrc32(file));
+                String crc32 = StringUtils.formatHex(BinaryUtils.crc32(file, size, () -> isRunning, _ -> {
+                }));
 
                 if (!isRunning) {
                     break;
                 }
 
-                byte[] bytes = Files.readAllBytes(file); //todo удалить если всё совпадает с новым методом
-
-                //сравнивать на всякий случай с size
-                if (bytes.length != size) {
-                    throw new RuntimeException(String.format("%s: %s: %s != %s !", file, str("view.size.is.different.error"), bytes.length, size));
-                }
-
-                String oldCrc32 = BinaryUtils.crc32String(bytes);
-
-                if (!newSrc32.equals(oldCrc32)) {
-                    System.out.println("!!! " + newSrc32 + " != " + oldCrc32);
-                }
-
-                diskImage.getRecords().set(i, new FileRecord(currentFile, bytes.length, newSrc32, false));
+                diskImage.getRecords().set(i, new FileRecord(currentFile, size, crc32, false));
 
             } catch (Exception e) {
                 if (!isRunning) {
@@ -238,20 +222,6 @@ public class BatchStageController implements Closeable {
                 JavaFxUtils.log(imageFile + " DIR " + recognizedImage);
             }
         }
-    }
-
-    public int readAndCalculateCrc32(Path path) throws IOException {
-        CRC32 crc = new CRC32();
-        try (SeekableByteChannel ch = Files.newByteChannel(path, StandardOpenOption.READ)) {
-            ByteBuffer bf = ByteBuffer.allocate(1024 * 128);
-            while (isRunning && ch.read(bf) > 0) {
-                bf.flip();
-                crc.update(Arrays.copyOf(bf.array(), bf.remaining()));
-                bf.clear();
-            }
-        }
-
-        return (int) crc.getValue();
     }
 
     private void scanDrive(File driveRoot) throws Exception {
