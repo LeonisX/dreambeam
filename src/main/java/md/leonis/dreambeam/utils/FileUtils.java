@@ -130,7 +130,19 @@ public class FileUtils {
     }
 
     public static void renameFile(Path source, Path target) throws IOException {
-        Files.move(source, target);
+        // In Windows these paths are equal if only the letter case is different, and Files.move() does nothing
+        if (source.equals(target)) {
+            Path temp = source.resolveSibling(source.getFileName() + ".renaming");
+            Files.move(source, temp);
+            try {
+                Files.move(temp, target);
+            } catch (IOException e) {
+                Files.move(temp, source);
+                throw e;
+            }
+        } else {
+            Files.move(source, target);
+        }
     }
 
     public static void createDirectories(Path path) throws IOException {

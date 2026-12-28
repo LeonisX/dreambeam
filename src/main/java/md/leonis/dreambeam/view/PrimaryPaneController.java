@@ -460,7 +460,7 @@ public class PrimaryPaneController implements Closeable {
     }
 
     private void inputUserName() {
-        JavaFxUtils.showInputDialog(str("primary.new.user"), str("primary.enter.your.name"), null).ifPresentOrElse(this::setAndSaveUser, this::inputUserName);
+        JavaFxUtils.showInputDialog(str("primary.new.user"), str("primary.enter.your.name"), null).ifPresent(this::setAndSaveUser);
     }
 
     private void setAndSaveUser(String user) {

@@ -1,6 +1,7 @@
 package md.leonis.dreambeam.utils;
 
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -236,11 +237,9 @@ public class JavaFxUtils {
         dialog.setTitle(title);
         dialog.setHeaderText(header);
         dialog.setContentText(content);
-        dialog.setOnCloseRequest(dialogEvent -> {
-            if (StringUtils.isBlank(dialog.getEditor().getText())) {
-                dialogEvent.consume();
-            }
-        });
+        // Empty text can't be entered, but the dialog can always be cancelled
+        dialog.getDialogPane().lookupButton(ButtonType.OK).disableProperty().bind(
+                Bindings.createBooleanBinding(() -> StringUtils.isBlank(dialog.getEditor().getText()), dialog.getEditor().textProperty()));
 
         return dialog.showAndWait();
     }
