@@ -37,10 +37,10 @@ public class Utils {
     }
 
     public static void addHash(String hash, String file, Map<String, String> hashes, Map<String, String> duplicates) {
-        if (hashes.containsKey(hash)) {
-            duplicates.put(hashes.get(hash), file);
+        String previous = hashes.put(hash, file);
+        if (previous != null && !previous.equals(file)) {
+            duplicates.put(previous, file);
         }
-        hashes.put(hash, file);
     }
 
     public static Map<String, String> loadTexts(Path basePath) throws IOException {

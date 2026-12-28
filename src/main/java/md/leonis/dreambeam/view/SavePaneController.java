@@ -45,7 +45,8 @@ public class SavePaneController implements Closeable {
 
     @FXML
     private void initialize() {
-        name = Storage.baseHashes.get(Storage.diskImage.getCrc32());
+        List<String> titles = Storage.getBaseTitles(Storage.diskImage.getCrc32());
+        name = chooseTitle(titles, Storage.baseHashes.get(Storage.diskImage.getCrc32()), Storage.userHashes.get(Storage.diskImage.getCrc32()));
         recognized = (name != null);
         boolean recognizedUser = false;
 
@@ -62,7 +63,7 @@ public class SavePaneController implements Closeable {
         if (recognizedUser) {
             JavaFxUtils.log(String.format("@%s %s %s", str("save.disk.recognized.as"), name, str("save.user.database")));
         } else if (recognized) {
-            JavaFxUtils.log(String.format("@%s %s", str("save.disk.recognized.as"), name));
+            JavaFxUtils.log(String.format("@%s %s", str("save.disk.recognized.as"), String.join(" == ", titles)));
         } else {
             JavaFxUtils.log(String.format("#%s", str("save.unknown.disk")));
         }
@@ -79,9 +80,19 @@ public class SavePaneController implements Closeable {
 
         initSimilarTable();
 
+        if (titles.size() > 1) { // The user selects a title in the table
+            okLabel.setText(str("save.several.titles"));
+            showSimilar(titles.stream().map(t -> new Diff(Storage.diskImage.getCrc32(), t, 100, Source.BASE)).toList());
+        }
+
         if (Storage.diskImage.isError()) {
             findSimilarButtonClick();
         }
+    }
+
+    // If the disk is already saved with one of its titles, it is better to keep this title
+    static String chooseTitle(List<String> titles, String baseTitle, String userTitle) {
+        return titles.contains(userTitle) ? userTitle : baseTitle;
     }
 
     void initSimilarTable() {

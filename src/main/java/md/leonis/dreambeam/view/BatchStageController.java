@@ -212,13 +212,15 @@ public class BatchStageController implements Closeable {
         if (isRunning) {
             diskImage.completeScan(totalSize, error);
 
-            String recognizedImage = Storage.baseHashes.get(diskImage.getCrc32());
+            MainStageController.calculateBaseHashes(false, false); // Wait here, if the files are still loading
+            List<String> titles = Storage.getBaseTitles(diskImage.getCrc32());
+            String recognizedImage = titles.isEmpty() ? null : String.join(" == ", titles);
 
             String line = String.format(tableFormat, recognizedImage, volumeLabel, serialNumber, totalSpace, totalSize, diskImage.getCrc32(), error, imageFile);
 
             addText("\n" + line);
 
-            if (recognizedImage != null && !imageFile.toString().contains(recognizedImage)) {
+            if (!titles.isEmpty() && titles.stream().noneMatch(imageFile.toString()::contains)) {
                 JavaFxUtils.log(imageFile + " DIR " + recognizedImage);
             }
         }

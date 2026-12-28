@@ -47,9 +47,9 @@ public class AuditStageController implements Closeable {
         textArea.setText(String.join("\n", uniqueGames));
     }
 
-    private List<String> getUserUniqueGames() {
+    static List<String> getUserUniqueGames() {
         var list = new ArrayList<>(Storage.userHashes.values());
-        list.removeAll(Storage.baseHashes.values());
+        list.removeAll(Storage.getAllBaseTitles());
         return list.stream().sorted().collect(Collectors.toList());
     }
 
@@ -61,14 +61,20 @@ public class AuditStageController implements Closeable {
         textArea.setText(String.join("\n", duplicates));
     }
 
-    public void userTitlesButtonClick() {
-        oldTitlesMap = new HashMap<>();
+    // Base title/user title
+    static Map<String, String> findOldTitles() {
+        Map<String, String> oldTitles = new HashMap<>();
         Storage.userHashes.forEach((key, value) -> {
             String baseTitle = Storage.baseHashes.get(key);
-            if (baseTitle != null && !baseTitle.equals(value)) {
-                oldTitlesMap.put(baseTitle, value);
+            if (baseTitle != null && !Storage.getBaseTitles(key).contains(value)) {
+                oldTitles.put(baseTitle, value);
             }
         });
+        return oldTitles;
+    }
+
+    public void userTitlesButtonClick() {
+        oldTitlesMap = findOldTitles();
         List<String> lines = oldTitlesMap.entrySet().stream().sorted(Map.Entry.comparingByKey())
                 .map(e -> String.format(str("audit.texts.comparison"), e.getValue() , e.getKey())).collect(Collectors.toList());
         lines.addFirst(String.format(str("audit.user.old.titles"), oldTitlesMap.size()));

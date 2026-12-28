@@ -6,8 +6,7 @@ import md.leonis.dreambeam.utils.Utils;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class Storage {
 
@@ -28,7 +27,7 @@ public class Storage {
     public static volatile Map<String, String> userHashes = new HashMap<>(); // crc32/fileName
     public static volatile boolean baseFilesLoaded = false;
     public static volatile boolean userFilesLoaded = false;
-    public static volatile Map<String, String> baseDuplicates = new HashMap<>();
+    public static volatile Map<String, String> baseDuplicates = new HashMap<>(); // fileName/next fileName with the same crc32
     public static volatile Map<String, String> userDuplicates = new HashMap<>();
 
     public static Map<String, String> textMap;
@@ -94,6 +93,27 @@ public class Storage {
         userFilesLoaded = true;
     }
 
+    // One disk can have several correct titles: Russian studios often released someone else's disk with their own cover (Non-Rus).
+    // games.dat contains only one of them, so all titles are known when the base files are loaded
+    public static List<String> getBaseTitles(String crc32) {
+        Set<String> titles = new TreeSet<>();
+        String title = baseHashes.get(crc32);
+        while (title != null && titles.add(title)) {
+            title = getPreviousTitle(title);
+        }
+        return new ArrayList<>(titles);
+    }
+
+    private static String getPreviousTitle(String title) {
+        return baseDuplicates.entrySet().stream().filter(e -> e.getValue().equals(title)).map(Map.Entry::getKey).findFirst().orElse(null);
+    }
+
+    public static Set<String> getAllBaseTitles() {
+        Set<String> titles = new HashSet<>(baseHashes.values());
+        titles.addAll(baseDuplicates.keySet());
+        return titles;
+    }
+
     public static int readUserFilesCount() {
         try {
             return FileUtils.getFilesCount(FileUtils.getUserDir());
@@ -113,7 +133,7 @@ public class Storage {
     static synchronized void saveUserFile(Path path, String name) throws Exception {
         FileUtils.writeToFile(path, Storage.diskImage.getSaveLines());
         userFiles.put(diskImage.getCrc32(), diskImage);
-        userHashes.put(diskImage.getCrc32(), name);
+        Utils.addHash(diskImage.getCrc32(), name, userHashes, userDuplicates);
     }
 
     // The base already contains this name, but the image is different
@@ -142,6 +162,6 @@ public class Storage {
         }
         FileUtils.writeToFile(path, Storage.diskImage.getSaveLines());
         baseFiles.put(diskImage.getCrc32(), diskImage);
-        baseHashes.put(diskImage.getCrc32(), name);
+        Utils.addHash(diskImage.getCrc32(), name, baseHashes, baseDuplicates);
     }
 }

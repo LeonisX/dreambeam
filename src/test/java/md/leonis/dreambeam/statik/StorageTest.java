@@ -139,6 +139,40 @@ class StorageTest {
     }
 
     @Test
+    void diskHasAllItsTitles() throws Exception {
+        String crc32 = diskImage(5).getCrc32();
+        Files.write(games.resolve("Disk (Non-Rus) (Kudos)"), lines(5));
+        Files.write(games.resolve("Disk (PAL-E) (Eng)"), lines(5));
+
+        Storage.loadBaseFiles(games, true);
+
+        assertEquals(List.of("Disk (Non-Rus) (Kudos)", "Disk (PAL-E) (Eng)", "Game 5"), Storage.getBaseTitles(crc32));
+        assertEquals(List.of("Game 6"), Storage.getBaseTitles(diskImage(6).getCrc32()));
+        assertEquals(List.of(), Storage.getBaseTitles("00000000"));
+        assertEquals(COUNT + 2, Storage.getAllBaseTitles().size());
+    }
+
+    @Test
+    void newTitleOfKnownDiskIsAdded() throws Exception {
+        Storage.loadBaseFiles(games, true);
+        Storage.diskImage = diskImage(5);
+
+        Storage.saveUserFileToBase(games.resolve("Disk (Non-Rus)"), "Disk (Non-Rus)");
+
+        assertEquals(List.of("Disk (Non-Rus)", "Game 5"), Storage.getBaseTitles(Storage.diskImage.getCrc32()));
+    }
+
+    @Test
+    void imageSavedAgainIsNotDuplicate() throws Exception {
+        Storage.diskImage = diskImage(5);
+
+        Storage.saveUserFile(dir.resolve("Game 5"), "Game 5");
+        Storage.saveUserFile(dir.resolve("Game 5"), "Game 5");
+
+        assertEquals(Map.of(), Storage.userDuplicates);
+    }
+
+    @Test
     void wizardNameIsUsedOnlyOnce() {
         Storage.wizardName = "Game (Rus) (Vector)";
         assertEquals("Game (Rus) (Vector)", Storage.takeWizardName());

@@ -1,53 +1,21 @@
 DreamBeam (TODO List)
 =====================
 
-В процессе тестирования были найдены следующие ошибки:
+Ошибки и доработки:
 
-**0. Навести порядок с кодировками в readFromFile(), readFromRussianFile, writeToFile, writeToRussianFile**
+**1. Диски Kudos с file1.cfg и file2.cfg (например, 2-in-1 Crazy Taxi 2 (Rus), Crazy Taxi 2 (Eng) (Kudos) (Alt))**
 
-**1. Ошибка поиска файла: 2-in-1 Crazy Taxi 2 (Rus), Crazy Taxi 2 (Eng) (Kudos) (Alt)**
+Поиск по контрольной сумме исправлен, осталось:
+- не считать диск битым, если не прочитались только эти два файла (так делает версия на Delphi с v.0.5.6)
+- пересканировать сборники пакетным сканированием: раньше там было много нераспознанных дисков
 
-Проблема в файлах
-- file1.cfg   [0 bytes] - Error!!!
-- file2.cfg   [0 bytes] - Error!!!
-
-При этом контрольная сумма полностью совпадает.
-
-**2. Если нет файла настроек, то при запуске вылетает такая ошибка:**
-
-- !New version verification error: NullPointerException: Cannot invoke "String.equals(Object)" because "md.leonis.dreambeam.statik.Config.notifiedVersion" is null
-
-**3. Ошибка при попытке переименовать юзера:**
-
-- Caused by: java.lang.NullPointerException
-- at java.base/java.util.concurrent.ConcurrentHashMap.putVal(ConcurrentHashMap.java:1012)
-- at java.base/java.util.concurrent.ConcurrentHashMap.put(ConcurrentHashMap.java:1007)
-- at java.base/java.util.Properties.put(Properties.java:1346)
-- at md.leonis.dreambeam.statik.Config.updateProperties(Config.java:105)
-- at md.leonis.dreambeam.statik.Config.saveProperties(Config.java:97)
-- at md.leonis.dreambeam.view.PrimaryPaneController.setAndSaveUser(PrimaryPaneController.java:453)
-- at java.base/java.util.Optional.ifPresentOrElse(Optional.java:196)
-- at md.leonis.dreambeam.view.PrimaryPaneController.inputUserName(PrimaryPaneController.java:442)
-- at md.leonis.dreambeam.view.PrimaryPaneController.renameButtonClick(PrimaryPaneController.java:438)
-
-**4. Метка диска пишется только большими буквами, когда она разными.**
+**2. Метка диска пишется только большими буквами, когда она разными.**
 - Пример: Метка диска (Volume Label): NORG
 - На самом деле она NoRG
 
-**5. L:\___dc_new\Russian\Platform\Spider-Man (Rus) (Vector+)**
+**3. L:\___dc_new\Russian\Platform\Spider-Man (Rus) (Vector+)**
 
-**6. Сломался журнал (другая кодировка)**
-
-**7. Если переименовывается файл юзера (меняется только регистр букв), то файл не переименовывается.** Нужно сначала в промежуточный файл переименовать.
-
-**8. Ещё один вариант языка: Non-Rus. Как Rus полностью кроме названия.**
-
-
-
-- Пакетное сканирование - искать начиная с определённого каталога, монтировать в Алкоголь, сканировать, выводить статистику в виде удобной таблицы (с данными диска)
-- Остановился на том, что при сканировании сборников вывалилось много нераспознанных дисков.
-- Проблема в file1.cfg, file2.cfg.
-- Необходимо починить и пересканировать снова.
+**4. Диски с несколькими названиями (Non-Rus и чужой релиз): в списке базы и в статистике видно только одно.**
 
 
 - PrimaryPane: GDI, CHD
@@ -101,9 +69,7 @@ remove C code if not need more
 
 1. Портировать код Delphi (вроде как готово)
 2. Внести улучшения, например чтение GDI (с помощью сторонних скриптов и утилит).
-3. Режим админа, когда образы попадают и в базу тоже, чтобы не вручную копировать.
-4. Переименовывание из утилиты напрямую.
-5. Показывать самые близкие по содержанию.
-6. База данных - уметь хранить картинки тоже.
-7. Связь с https://rgdb.info/base/rus-04753 (картинки можно брать оттуда), Piper.
-8. Добавлять (GDI) автоматически 
+3. Переименовывание из утилиты напрямую.
+4. База данных - уметь хранить картинки тоже.
+5. Связь с https://rgdb.info/base/rus-04753 (картинки можно брать оттуда), Piper.
+6. Добавлять (GDI) автоматически 
