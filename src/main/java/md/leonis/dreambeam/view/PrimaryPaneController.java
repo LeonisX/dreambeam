@@ -96,11 +96,15 @@ public class PrimaryPaneController implements Closeable {
     }
 
     private void checkForUpdates() {
+        if (!Config.updateNotification) {
+            return;
+        }
+
         new Thread(() -> {
             try {
                 Version remoteVersion = VersionConfig.loadRemote();
 
-                if (!notifiedVersion.equals(remoteVersion.version())) {
+                if (VersionConfig.isNewVersion(remoteVersion.version(), notifiedVersion)) {
                     JavaFxUtils.showAlert(str("primary.update.notification.alert"), str("primary.new.version.available.alert"),
                             String.format("DreamBeam %s", remoteVersion.version()), Alert.AlertType.INFORMATION);
                     notifiedVersion = remoteVersion.version();

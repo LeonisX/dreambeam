@@ -21,7 +21,9 @@ public class VersionConfig {
 
     public static void load() {
         try (InputStream inputStream = MainApp.class.getResourceAsStream("/" + FILE_NAME)) {
-            Version versionRecord = readProperties(inputStream);
+            Properties properties = readProperties(inputStream);
+            Version versionRecord = toVersion(properties);
+            remote = properties.getProperty("remote", REMOTE);
             version = versionRecord.version();
             date = versionRecord.date();
             description = versionRecord.description();
@@ -30,19 +32,30 @@ public class VersionConfig {
     }
 
     public static Version loadRemote() throws Exception {
-        try (InputStream inputStream = getRemoteURL().openStream()) {
-            return readProperties(inputStream);
+        return loadRemote(getRemoteURL());
+    }
+
+    // Must not change the fields of this class: they describe the running program
+    static Version loadRemote(URL url) throws Exception {
+        try (InputStream inputStream = url.openStream()) {
+            return toVersion(readProperties(inputStream));
         }
     }
 
-    private static Version readProperties(InputStream inputStream) throws Exception {
-        Properties prop = new Properties();
-        prop.load(inputStream);
-        version = prop.getProperty("version", "@!#?@!");
-        date = prop.getProperty("date", "");
-        remote = prop.getProperty("remote", REMOTE);
+    private static Properties readProperties(InputStream inputStream) throws Exception {
+        Properties properties = new Properties();
+        properties.load(inputStream);
 
-        return new Version(version, date, null);
+        return properties;
+    }
+
+    private static Version toVersion(Properties properties) {
+        return new Version(properties.getProperty("version", "@!#?@!"), properties.getProperty("date", ""), null);
+    }
+
+    // The user needs to know about every version only once, and doesn't need to know about the running one
+    public static boolean isNewVersion(String remoteVersion, String notifiedVersion) {
+        return !remoteVersion.equals(version) && !remoteVersion.equals(notifiedVersion);
     }
 
     public static String getVersion() {

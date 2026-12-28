@@ -58,7 +58,7 @@ public class Config {
         if (StringUtils.isBlank(user)) {
             user = DEFAULT_USER;
         }
-        updateNotification = "true".equals(properties.getProperty(UPDATE_NOTIFICATION));
+        updateNotification = "true".equals(properties.getProperty(UPDATE_NOTIFICATION, "true"));
         notifiedVersion = properties.getProperty(NOTIFIED_VERSION, VersionConfig.getVersion());
         admin = "true".equals(properties.getProperty(ADMIN));
 

@@ -89,6 +89,13 @@ class ConfigTest {
     }
 
     @Test
+    void updateNotificationIsSwitchedOff() throws IOException {
+        Files.writeString(ini, SETTINGS.replace("UpdateNotification=true", "UpdateNotification=false"));
+        Config.loadProperties(ini);
+        assertFalse(Config.updateNotification);
+    }
+
+    @Test
     void defaultsAreUsedWithoutFile() throws IOException {
         Config.loadProperties(ini);
 
@@ -122,6 +129,7 @@ class ConfigTest {
     }
 
     private void checkDefaults() {
+        assertTrue(Config.updateNotification);
         assertNotNull(Config.notifiedVersion);
         assertEquals(VersionConfig.getVersion(), Config.notifiedVersion);
         assertEquals("C:\\Program Files (x86)\\Alcohol Soft\\Alcohol 52\\AxCmd.exe", Config.alcoholPath);
