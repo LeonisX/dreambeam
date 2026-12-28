@@ -15,6 +15,7 @@ import javafx.scene.control.skin.VirtualFlow;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import md.leonis.dreambeam.model.DiskImage;
 import md.leonis.dreambeam.model.FileRecord;
 import md.leonis.dreambeam.statik.Storage;
 import md.leonis.dreambeam.utils.BinaryUtils;
@@ -51,6 +52,8 @@ public class ViewPaneController implements Closeable {
     public StackPane stackPane1;
     public StackPane stackPane2;
 
+    private DiskImage diskImage; // This pane works only with its own image, Storage.diskImage may already be another one
+
     private Timeline timeline;
 
     private volatile boolean breaked;
@@ -60,11 +63,13 @@ public class ViewPaneController implements Closeable {
     private void initialize() {
         progressVBox.setManaged(false);
 
-        filesListView.setItems(FXCollections.observableList(Storage.diskImage.getRecords()));
+        diskImage = Storage.diskImage;
+        filesListView.setItems(FXCollections.observableList(diskImage.getRecords()));
         filesListView.scrollTo(0);
     }
 
     public void backButtonClick() {
+        close();
         JavaFxUtils.showPrimaryPanel();
     }
 
@@ -92,12 +97,12 @@ public class ViewPaneController implements Closeable {
         new Thread(() -> {
             long totalSize = 0;
 
-            for (int i = 0; i < Storage.diskImage.getFiles().size(); i++) {
+            for (int i = 0; i < diskImage.getFiles().size(); i++) {
                 if (breaked) {
                     break;
                 }
 
-                Path file = Storage.diskImage.getFiles().get(i);
+                Path file = diskImage.getFiles().get(i);
                 long size = 0;
                 try {
                     size = Files.size(file);
@@ -106,7 +111,7 @@ public class ViewPaneController implements Closeable {
                 }
                 totalSize += size;
 
-                String currentFile = Storage.diskImage.getViewFileName(file);
+                String currentFile = diskImage.getViewFileName(file);
 
                 Platform.runLater(() -> {
                     fileProgressBar.setProgress(0);
@@ -115,6 +120,10 @@ public class ViewPaneController implements Closeable {
 
                 try {
                     String newSrc32 = StringUtils.formatHex(readAndCalculateCrc32(file, size));
+
+                    if (breaked) {
+                        break;
+                    }
 
                     byte[] bytes = Files.readAllBytes(file); //todo удалить если всё совпадает с новым методом
 
@@ -129,9 +138,9 @@ public class ViewPaneController implements Closeable {
                         System.out.println("!!! " + newSrc32 + " != " + oldCrc32);
                     }
 
-                    Storage.diskImage.getRecords().set(i, new FileRecord(currentFile, bytes.length, newSrc32, false));
+                    diskImage.getRecords().set(i, new FileRecord(currentFile, bytes.length, newSrc32, false));
 
-                    double percents = i * 1.0 / Storage.diskImage.getFiles().size();
+                    double percents = i * 1.0 / diskImage.getFiles().size();
                     Platform.runLater(() -> {
                         totalProgressLabel.setText(String.format("%.2f%%", percents * 100));
                         totalProgressBar.setProgress(percents);
@@ -139,8 +148,12 @@ public class ViewPaneController implements Closeable {
                     refreshControls(i);
 
                 } catch (Exception e) {
+                    if (breaked) {
+                        break;
+                    }
+
                     error = true;
-                    Storage.diskImage.getRecords().set(i, new FileRecord(currentFile, size, FileRecord.ERROR, true));
+                    diskImage.getRecords().set(i, new FileRecord(currentFile, size, FileRecord.ERROR, true));
                     refreshControls(i);
                     JavaFxUtils.log(String.format("!%s: %s", file, str("view.read.error")));
                 }
@@ -152,13 +165,18 @@ public class ViewPaneController implements Closeable {
                 long duration = java.time.Duration.between(start, Instant.now()).toMillis();
                 JavaFxUtils.log(String.format("@%s: %s", str("view.scan.time"), Utils.formatSeconds(duration)));
 
-                Storage.diskImage.completeScan(totalSize, error);
+                diskImage.completeScan(totalSize, error);
 
                 // Wait here, in background, if the files are still loading: otherwise a known disk may look like an unknown one
                 MainStageController.calculateBaseHashes(false, false);
                 MainStageController.calculateUserHashes(false, false);
 
-                JavaFxUtils.showSavePanel();
+                // The user could leave the pane while we were waiting
+                Platform.runLater(() -> {
+                    if (!breaked) {
+                        JavaFxUtils.showSavePanel();
+                    }
+                });
             }
         }).start();
     }
@@ -168,7 +186,7 @@ public class ViewPaneController implements Closeable {
         try (SeekableByteChannel ch = Files.newByteChannel(path, StandardOpenOption.READ)) {
             ByteBuffer bf = ByteBuffer.allocate(1024 * 128);
             int completed = 0;
-            while (ch.read(bf) > 0) {
+            while (!breaked && ch.read(bf) > 0) {
                 bf.flip();
                 var array = Arrays.copyOf(bf.array(), bf.remaining());
                 completed += array.length;
@@ -215,7 +233,7 @@ public class ViewPaneController implements Closeable {
     }
 
     @Override
-    public void close() throws IOException {
+    public void close() {
         breaked = true;
         if (timeline != null) {
             timeline.stop();

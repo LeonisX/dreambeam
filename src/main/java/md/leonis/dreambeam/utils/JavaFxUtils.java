@@ -92,6 +92,9 @@ public class JavaFxUtils {
             try {
                 FXMLLoader loader = createLoader(resource);
                 Region innerPane = loader.load();
+                if (currentPaneController != null) {
+                    currentPaneController.close(); // Stop background work of the previous pane
+                }
                 currentPaneController = loader.getController();
                 //if (controller instanceof SubPane) ((SubPane) controller).init();
                 ((BorderPane) rootLayout.getCenter()).setCenter(((BorderPane) innerPane).getCenter());
