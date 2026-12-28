@@ -2,6 +2,7 @@ package md.leonis.dreambeam.view;
 
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import md.leonis.dreambeam.statik.Config;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,8 @@ class WizardLanguageTest {
 
     @BeforeAll
     static void startJavaFx() {
+        Config.locale = Locale.of("en", "US");
+        Config.loadLanguages();
         try {
             Platform.startup(() -> {
             });
@@ -44,6 +47,17 @@ class WizardLanguageTest {
         assertEquals("(Non-Rus) (Studia Max)", controller.tagsTextField.getText());
         assertTrue(controller.translatorTitledPane.isVisible());
         assertFalse(controller.regionTitledPane.isVisible());
+    }
+
+    @Test
+    void titleOfListDependsOnLanguage() {
+        assertEquals("Translator's Title", controller.translatorTitledPane.getText());
+
+        controller.nonRusRadioButton.setSelected(true);
+        assertEquals("Studio", controller.translatorTitledPane.getText());
+
+        controller.rusRadioButton.setSelected(true);
+        assertEquals("Translator's Title", controller.translatorTitledPane.getText());
     }
 
     @Test

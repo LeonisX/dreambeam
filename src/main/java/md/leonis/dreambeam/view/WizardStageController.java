@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static md.leonis.dreambeam.statik.Config.str;
+
 public class WizardStageController implements Closeable {
 
     public ListView<String> gamesListView;
@@ -135,11 +137,13 @@ public class WizardStageController implements Closeable {
 
     private void languageToggleGroupListen() {
         translatorTitledPane.setVisible(isRussianRelease());
+        translatorTitledPane.setText(str(nonRusRadioButton.isSelected() ? "wizard.studio.titled.pane" : "wizard.translator.titled.pane"));
         regionTitledPane.setVisible(!isRussianRelease());
         updateTags();
     }
 
-    // Non-Rus disks are named like Rus ones: with a translator instead of a region and a publisher
+    // Non-Rus is a disk released by a Russian studio without translation, often someone else's release with a new cover.
+    // It is named like Rus: with a studio instead of a region and a publisher
     private boolean isRussianRelease() {
         return rusRadioButton.isSelected() || nonRusRadioButton.isSelected();
     }
