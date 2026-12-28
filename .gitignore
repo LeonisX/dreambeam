@@ -8,5 +8,4 @@ target
 /Base/
 /Leonis/
 /DreamBeam.ini
-/Leonis.log
-/Unnamed.log
+*.log

@@ -95,11 +95,12 @@ public class FileUtils {
     }
 
     public static List<String> readFromFile(Path path) throws IOException {
-        return Files.readAllLines(path);
+        //todo сконвертировать текста в юникод. то же касается и образов кстати, берзерк - есть русские пути
+        return Files.readAllLines(path, Charset.forName("windows-1251"));
     }
 
     public static List<String> readFromRussianFile(Path path) throws IOException {
-        //todo сконвертировать текста в юникод.
+        //todo сконвертировать текста в юникод. то же касается и образов кстати, берзерк - есть русские пути
         return Files.readAllLines(path, Charset.forName("windows-1251"));
     }
 
