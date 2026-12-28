@@ -20,9 +20,12 @@ import md.leonis.dreambeam.utils.StringUtils;
 import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.FileStore;
+import java.nio.file.FileSystemException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
@@ -244,44 +247,58 @@ public class PrimaryPaneController implements Closeable {
     }
 
     private void rescanDrives() throws IOException {
-        drives = new HashMap<>();
+        drives = findCdDrives(FileSystems.getDefault().getRootDirectories(), PrimaryPaneController::isCdrom);
+    }
 
-        for (Path root : FileSystems.getDefault().getRootDirectories()) {
-            //System.out.println(root.toString());
+    interface CdromChecker {
+        boolean isCdrom(Path root) throws IOException;
+    }
+
+    static Map<String, Path> findCdDrives(Iterable<Path> roots, CdromChecker checker) throws IOException {
+        Map<String, Path> drives = new HashMap<>();
+
+        for (Path root : roots) {
             try {
-                FileStore fileStore = Files.getFileStore(root);
-
-                //name: DuxRev-RC1
-                //type: CDFS
-                //getTotalSpace: 23982080
-                //getUsableSpace: 0
-                //getUnallocatedSpace: 0
-                //bytesPerSector: 2048
-                //volume:vsn: 1233317977
-                //volume:isRemovable: false
-                //volume:isCdrom: true
-
-                /*System.out.println("name: " + fileStore.name());
-                System.out.println("type: " + fileStore.type());
-                System.out.println("getTotalSpace: " + fileStore.getTotalSpace());
-                System.out.println("getUsableSpace: " + fileStore.getUsableSpace());
-                System.out.println("getUnallocatedSpace: " + fileStore.getUnallocatedSpace());
-                System.out.println("bytesPerSector: " + fileStore.getBlockSize());
-                System.out.println("volume:vsn: " + fileStore.getAttribute("volume:vsn")); // Serial number
-                System.out.println("volume:isRemovable: " + fileStore.getAttribute("volume:isRemovable"));
-                System.out.println("volume:isCdrom: " + fileStore.getAttribute("volume:isCdrom"));*/
-
-                if ((Boolean) fileStore.getAttribute("volume:isCdrom")) {
+                if (checker.isCdrom(root)) {
                     drives.put(root.toString(), root);
                 }
-            } catch (Exception e) {
-                if (e.getMessage().contains("The device is not ready")) {
-                    drives.put(root.toString(), root);
-                } else {
-                    throw e;
-                }
+            } catch (NoSuchFileException | AccessDeniedException _) {
+                // Disconnected network drive or something like this. It must not hide other drives
+            } catch (FileSystemException _) {
+                // Most likely an empty CD drive: "The device is not ready".
+                // Don't check the message, Windows translates it to the language of the system
+                drives.put(root.toString(), root);
             }
         }
+
+        return drives;
+    }
+
+    private static boolean isCdrom(Path root) throws IOException {
+        //System.out.println(root.toString());
+        FileStore fileStore = Files.getFileStore(root);
+
+        //name: DuxRev-RC1
+        //type: CDFS
+        //getTotalSpace: 23982080
+        //getUsableSpace: 0
+        //getUnallocatedSpace: 0
+        //bytesPerSector: 2048
+        //volume:vsn: 1233317977
+        //volume:isRemovable: false
+        //volume:isCdrom: true
+
+        /*System.out.println("name: " + fileStore.name());
+        System.out.println("type: " + fileStore.type());
+        System.out.println("getTotalSpace: " + fileStore.getTotalSpace());
+        System.out.println("getUsableSpace: " + fileStore.getUsableSpace());
+        System.out.println("getUnallocatedSpace: " + fileStore.getUnallocatedSpace());
+        System.out.println("bytesPerSector: " + fileStore.getBlockSize());
+        System.out.println("volume:vsn: " + fileStore.getAttribute("volume:vsn")); // Serial number
+        System.out.println("volume:isRemovable: " + fileStore.getAttribute("volume:isRemovable"));
+        System.out.println("volume:isCdrom: " + fileStore.getAttribute("volume:isCdrom"));*/
+
+        return (Boolean) fileStore.getAttribute("volume:isCdrom");
     }
 
     private void scanDrive(File driveRoot) {
