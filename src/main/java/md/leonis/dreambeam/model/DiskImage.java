@@ -69,7 +69,7 @@ public class DiskImage {
 
     public String getViewFileName(Path file) {
         return isDirectory
-                ? file.toString().replace(lastDirectory.getAbsolutePath(), "").substring(1).toLowerCase()
+                ? lastDirectory.toPath().relativize(file).toString().toLowerCase()
                 : file.subpath(0, file.getNameCount()).toString().toLowerCase();
     }
 

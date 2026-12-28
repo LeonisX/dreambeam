@@ -47,6 +47,27 @@ class DiskImageTest {
     }
 
     @Test
+    void viewFileNameIsRelative() {
+        Path root = dir.getRoot(); // Like D:\
+        Path folder = root.resolve("Games").resolve("Sonic");
+        String expected = Path.of("data", "1st_read.bin").toString();
+
+        // A disk, the same disk opened as a directory, and an ordinary directory
+        assertEquals("1st_read.bin", viewFileName(root, "1ST_READ.BIN", false));
+        assertEquals("1st_read.bin", viewFileName(root, "1ST_READ.BIN", true));
+        assertEquals("1st_read.bin", viewFileName(folder, "1ST_READ.BIN", true));
+
+        assertEquals(expected, viewFileName(root, "Data/1ST_READ.BIN", false));
+        assertEquals(expected, viewFileName(root, "Data/1ST_READ.BIN", true));
+        assertEquals(expected, viewFileName(folder, "Data/1ST_READ.BIN", true));
+    }
+
+    private String viewFileName(Path directory, String fileName, boolean isDirectory) {
+        Path file = directory.resolve(fileName);
+        return new DiskImage(0, 0, 0, null, null, null, List.of(file), isDirectory, directory.toFile()).getViewFileName(file);
+    }
+
+    @Test
     void unknownCharactersAreReplaced() throws IOException {
         Path path = dir.resolve("log");
         FileUtils.writeToFile(path, List.of("Имя", "ソニック"));
