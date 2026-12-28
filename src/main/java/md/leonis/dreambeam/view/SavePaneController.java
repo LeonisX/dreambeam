@@ -160,19 +160,16 @@ public class SavePaneController implements Closeable {
 
     public void runWizardButtonClick() {
         Storage.wizardName = null;
-        JavaFxUtils.showWizardWindow();
-        Thread thread = new Thread(() -> {
-            while (Storage.wizardName == null) {
-                sleep();
-            }
-            if (StringUtils.isNotBlank(Storage.wizardName)) {
-                titleTextField.setText(Storage.wizardName);
-                JavaFxUtils.log(str("save.image.name.log"));
-                JavaFxUtils.log(Storage.wizardName);
-            }
-        });
-        thread.setDaemon(true);
-        thread.start();
+        JavaFxUtils.showWizardWindow(this::applyWizardName);
+    }
+
+    private void applyWizardName() {
+        String wizardName = Storage.takeWizardName();
+        if (StringUtils.isNotBlank(wizardName)) { // Blank - the wizard is closed without the "Ready!" button
+            titleTextField.setText(wizardName);
+            JavaFxUtils.log(str("save.image.name.log"));
+            JavaFxUtils.log(wizardName);
+        }
     }
 
     public void findSimilarButtonClick() {
@@ -196,13 +193,6 @@ public class SavePaneController implements Closeable {
         return files.parallelStream().map(diskImage ->
                 new Diff(diskImage.getCrc32(), hashes.get(diskImage.getCrc32()), Storage.diskImage.calculateDiffPoints(Storage.diskImage, diskImage), source))
                 .filter(r -> r.diff() > 0).sorted(Comparator.comparingDouble(Diff::diff).reversed()).collect(Collectors.toList());
-    }
-
-    private void sleep() {
-        try {
-            Thread.sleep(50);
-        } catch (InterruptedException _) {
-        }
     }
 
     @Override

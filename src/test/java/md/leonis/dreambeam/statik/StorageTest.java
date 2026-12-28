@@ -138,6 +138,13 @@ class StorageTest {
         assertFalse(Storage.baseHashes.containsKey(Storage.diskImage.getCrc32()));
     }
 
+    @Test
+    void wizardNameIsUsedOnlyOnce() {
+        Storage.wizardName = "Game (Rus) (Vector)";
+        assertEquals("Game (Rus) (Vector)", Storage.takeWizardName());
+        assertNull(Storage.takeWizardName());
+    }
+
     private interface Action {
         void run() throws Exception;
     }

@@ -33,6 +33,13 @@ public class Storage {
 
     public static Map<String, String> textMap;
 
+    // Every name is used only once, otherwise the next wizard closed without a result would return the old one
+    public static String takeWizardName() {
+        String name = wizardName;
+        wizardName = null;
+        return name;
+    }
+
     public static void readGamesDat(Path path) throws Exception {
         // Read it only at the start. The main pane calls this method each time it is shown, but later the list in memory
         // is more recent: it is built from the files and contains images saved to the base in this session

@@ -114,7 +114,12 @@ public class JavaFxUtils {
     }
 
     public static void showWizardWindow() {
-        showWindow("WizardStage.fxml", str("wizard.title"), 900, 600);
+        showWizardWindow(() -> {
+        });
+    }
+
+    public static void showWizardWindow(Runnable onClosed) {
+        showWindow("WizardStage.fxml", str("wizard.title"), 900, 600, onClosed);
     }
 
     public static void showCompareWindow() {
@@ -145,8 +150,13 @@ public class JavaFxUtils {
         showWindow("BatchStage.fxml", str("batch.title"), 900, 600);
     }
 
-    @SuppressWarnings("all")
     public static void showWindow(String resource, String title, int width, int height) {
+        showWindow(resource, title, width, height, () -> {
+        });
+    }
+
+    @SuppressWarnings("all")
+    public static void showWindow(String resource, String title, int width, int height, Runnable onClosed) {
         Platform.runLater(() -> {
             try {
                 currentStage = new Stage();
@@ -157,9 +167,12 @@ public class JavaFxUtils {
                 Scene scene = new Scene(root, width, height);
                 scene.getStylesheets().add(MainApp.class.getResource("/css.css").toExternalForm());
                 currentStage.setScene(scene);
-                if (loader.getController() instanceof Closeable windowController) {
-                    currentStage.setOnHidden(_ -> closeSilently(windowController)); // Any way of closing, the cross in the title too
-                }
+                currentStage.setOnHidden(_ -> { // Any way of closing, the cross in the title too
+                    if (loader.getController() instanceof Closeable windowController) {
+                        closeSilently(windowController);
+                    }
+                    onClosed.run();
+                });
                 currentStage.showAndWait();
             } catch (IOException e) {
                 throw new RuntimeException(e);
