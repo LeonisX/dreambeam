@@ -41,7 +41,9 @@ Build executable file
 1. Install `[GraalVM](https://github.com/gluonhq/graal/releases/latest)`
 2. Install `[Microsoft Visual Studio](https://visualstudio.microsoft.com/downloads/)`
 3. In terminal run `cmd.exe /k "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"` (don't forget last double quote :)
-4. Next `mvn clean gluonfx:build gluonfx:nativerun`
+4. Next `mvn clean gluonfx:build`
+5. Fix the executable file, otherwise it doesn't start on Java 24+ ([issue](https://github.com/gluonhq/gluonfx-maven-plugin/issues/543)): `java src/test/java/md/leonis/dreambeam/JniVersionFixer.java target/gluonfx/x86_64-windows/DreamBeam.exe`
+6. Run `target\gluonfx\x86_64-windows\DreamBeam.exe`. It works with the `Base` directory in the current directory
 
 [Full instruction](https://docs.gluonhq.com/#platforms_windows)
 
