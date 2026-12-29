@@ -30,14 +30,18 @@ public class FileUtils {
 
     // The user has a directory and a log file with this name
     public static boolean isValidUserName(String name) {
-        if (StringUtils.isBlank(name)) {
+        if (!isValidFileName(name)) {
             return false;
         }
         name = name.trim();
 
-        return !WRONG_FILE_NAME.matcher(name).matches()
-                && !name.equalsIgnoreCase(getBaseDir().getFileName().toString())
+        return !name.equalsIgnoreCase(getBaseDir().getFileName().toString())
                 && !Files.isRegularFile(getRootDir().resolve(name));
+    }
+
+    // Spaces at the beginning and at the end are not checked, they have to be removed before saving
+    public static boolean isValidFileName(String name) {
+        return !StringUtils.isBlank(name) && !WRONG_FILE_NAME.matcher(name.trim()).matches();
     }
 
     public static Path getUserFile(String fileName) {

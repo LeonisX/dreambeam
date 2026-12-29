@@ -1,6 +1,8 @@
 package md.leonis.dreambeam.view;
 
 import javafx.application.Platform;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -71,6 +73,29 @@ class SelectionTest {
         controller.showSimilar(List.of(diff("Other", 50)));
         assertNull(controller.similarTableView.getSelectionModel().getSelectedItem());
         assertEquals("Eighty", controller.titleTextField.getText());
+    }
+
+    @Test
+    void wrongImageTitleIsNotSaved() {
+        SavePaneController controller = new SavePaneController();
+        controller.titleTextField = new TextField();
+        controller.saveButton = new Button();
+        controller.wrongTitleLabel = new Label();
+        controller.initTitleField();
+
+        checkTitle(controller, "  Shenmue (Rus)  ", "Shenmue (Rus)", true, false);
+        checkTitle(controller, "Tomb Raider: Chronicles", "Tomb Raider: Chronicles", false, true);
+        checkTitle(controller, "Who?", "Who?", false, true);
+        checkTitle(controller, "   ", "", false, false); // Nothing is entered yet, it is not a mistake
+        checkTitle(controller, "Shenmue", "Shenmue", true, false);
+    }
+
+    private static void checkTitle(SavePaneController controller, String text, String name, boolean canSave, boolean isWrong) {
+        controller.titleTextField.setText(text);
+
+        assertEquals(name, controller.name);
+        assertEquals(canSave, !controller.saveButton.isDisabled(), text);
+        assertEquals(isWrong, controller.wrongTitleLabel.isVisible(), text);
     }
 
     private static SavePaneController.Diff diff(String title, double diff) {

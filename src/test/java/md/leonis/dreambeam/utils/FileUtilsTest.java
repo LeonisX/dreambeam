@@ -65,6 +65,18 @@ class FileUtilsTest {
         assertFalse(FileUtils.isValidUserName("pom.xml")); // There is a file with this name
     }
 
+    @Test
+    void isValidFileName() {
+        for (String name : List.of("Shenmue (Rus) (RGR) [!]", " Shenmue ", "Base", "pom.xml", "102 Dalmatians, Disney's - Puppies")) {
+            assertTrue(FileUtils.isValidFileName(name), name);
+        }
+
+        assertFalse(FileUtils.isValidFileName(null));
+        for (String name : List.of("", "  ", "Tomb Raider: Chronicles", "Who?", "a/b", "a\\b", "Vol.", "Vol. ", "nul")) {
+            assertFalse(FileUtils.isValidFileName(name), name);
+        }
+    }
+
     // Real names, with the letter case as on the disk
     private List<String> names() throws IOException {
         try (var stream = Files.list(dir)) {

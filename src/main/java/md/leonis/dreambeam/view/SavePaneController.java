@@ -35,12 +35,13 @@ public class SavePaneController implements Closeable {
     public Button runWizardButton;
     public Button findSimilarButton;
     public Label okLabel;
+    public Label wrongTitleLabel;
     public TableView<Diff> similarTableView;
     public TableColumn<Diff, String> titleTableColumn;
     public TableColumn<Diff, Double> diffTableColumn;
     public TableColumn<Diff, String> sourceTableColumn;
 
-    private String name;
+    String name;
     private boolean recognized;
 
     @FXML
@@ -73,11 +74,7 @@ public class SavePaneController implements Closeable {
         okLabel.setText(recognizedUser ? str("save.user.disk.recognized") : str("save.base.disk.recognized"));
         okHBox.setVisible(recognized);
 
-        titleTextField.textProperty().addListener((_, _, nev) -> {
-            name = nev;
-            saveButton.setDisable(StringUtils.isBlank(titleTextField.getText()));
-        });
-
+        initTitleField();
         initSimilarTable();
 
         if (titles.size() > 1) { // The user selects a title in the table
@@ -93,6 +90,16 @@ public class SavePaneController implements Closeable {
     // If the disk is already saved with one of its titles, it is better to keep this title
     static String chooseTitle(List<String> titles, String baseTitle, String userTitle) {
         return titles.contains(userTitle) ? userTitle : baseTitle;
+    }
+
+    // The title is a file name: Windows doesn't accept some characters, Java doesn't accept spaces at the end
+    void initTitleField() {
+        titleTextField.textProperty().addListener((_, _, newValue) -> {
+            name = newValue == null ? "" : newValue.trim();
+            boolean valid = FileUtils.isValidFileName(name);
+            saveButton.setDisable(!valid);
+            wrongTitleLabel.setVisible(!valid && !name.isEmpty());
+        });
     }
 
     void initSimilarTable() {
