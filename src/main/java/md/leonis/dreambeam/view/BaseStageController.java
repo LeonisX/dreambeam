@@ -58,11 +58,14 @@ public class BaseStageController implements Closeable {
     }
 
     private void showText(String line) {
-        saveText(!getTextAreaText().equals(prevText));
+        boolean needToSave = !getTextAreaText().equals(prevText);
+        prevText = getTextAreaText(); // The marks are changed while saving, this can call the method again
+        saveText(needToSave);
 
         prevListIndex = gamesListView.getSelectionModel().getSelectedIndex();
         textArea.setDisable(line == null); // Nothing is selected, the text belongs to no game
-        if (line != null && line.startsWith("+")) {
+        // Don't look at the mark: the line can be another title of the disk, which has just got the text
+        if (line != null && !line.isEmpty() && hasText(hashes.get(prevListIndex))) {
             String hash = hashes.get(prevListIndex);
             textArea.setText(Storage.textMap.get(hash));
             prevText = Storage.textMap.get(hash);
@@ -92,24 +95,28 @@ public class BaseStageController implements Closeable {
                 FileUtils.deleteSilently(path);
             }
 
-            String prevValue = list.get(prevListIndex);
-            if (prevValue.startsWith("+")) {
-                prevValue = prevValue.substring(1);
-            }
-            if (hasText(hash)) {
-                list.set(prevListIndex, addTextMark(prevValue));
-            } else {
-                list.set(prevListIndex, prevValue);
+            updateTextMarks(hash);
+        }
+    }
+
+    // All titles of the disk have the same text
+    private void updateTextMarks(String hash) {
+        for (int i = 0; i < list.size(); i++) {
+            if (hashes.get(i).equals(hash)) {
+                String title = list.get(i).startsWith("+") ? list.get(i).substring(1) : list.get(i);
+                list.set(i, hasText(hash) ? addTextMark(title) : title);
             }
         }
     }
 
     private void showGames() {
         textArea.clear();
-        list = Storage.baseHashes.entrySet().stream().sorted(Map.Entry.comparingByValue()).map(e -> {
-            hashes.add(e.getKey());
-            return addTextMark(e);
-        }).collect(Collectors.toList());
+        list = Storage.baseHashes.keySet().stream()
+                .flatMap(hash -> Storage.getBaseTitles(hash).stream().map(title -> Map.entry(hash, title)))
+                .sorted(Map.Entry.comparingByValue()).map(e -> {
+                    hashes.add(e.getKey());
+                    return addTextMark(e);
+                }).collect(Collectors.toList());
         gamesListView.setItems(FXCollections.observableList(list));
     }
 

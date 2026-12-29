@@ -59,8 +59,8 @@ public class StatsStageController implements Closeable {
 
         MainStageController.calculateUserHashes(true, false);
 
-        baseGames = Storage.baseHashes.values().stream().sorted().toList();
-        userGames = Storage.userHashes.values().stream().sorted().toList();
+        baseGames = List.copyOf(Storage.getAllBaseTitles());
+        userGames = List.copyOf(Storage.getAllUserTitles());
 
         leftListView.setCellFactory(Utils::colorLines2);
         rightListView.setCellFactory(Utils::colorLines2);

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -65,6 +66,8 @@ class StatsStageControllerTest {
     void tearDown() {
         Storage.baseHashes = new HashMap<>();
         Storage.userHashes = new HashMap<>();
+        Storage.baseDuplicates = new HashMap<>();
+        Storage.userDuplicates = new HashMap<>();
         Storage.userFilesLoaded = false;
     }
 
@@ -102,6 +105,22 @@ class StatsStageControllerTest {
         press(KeyCode.Z, "z"); // "az"
         assertEquals("Azure (PAL-E)", selected(controller.leftListView));
         assertEquals("Azure (PAL-E)", selected(controller.rightListView));
+    }
+
+    @Test
+    void allTitlesAreShown() {
+        Storage.baseDuplicates = new HashMap<>(Map.of("Azure (Non-Rus)", "Azure (PAL-E)"));
+        Storage.userHashes.put("2", "Azure (Non-Rus)");
+        controller.initialize();
+
+        assertEquals(List.of("Alpha (Rus)", "Azure (Non-Rus)", "Azure (PAL-E)", "Bomber (Rus)", "Buggy (Rus)"), titles(controller.rightListView));
+        controller.differenceCheckBox.setSelected(true);
+        assertEquals(List.of(), titles(controller.leftListView)); // The second title is not unique
+        assertEquals(List.of("Azure (PAL-E)"), titles(controller.rightListView));
+    }
+
+    private static List<String> titles(ListView<Triple<Style, String, Object>> listView) {
+        return listView.getItems().stream().map(Triple::center).toList();
     }
 
     private void press(KeyCode code, String text) {

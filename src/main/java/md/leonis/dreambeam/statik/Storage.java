@@ -109,8 +109,16 @@ public class Storage {
     }
 
     public static Set<String> getAllBaseTitles() {
-        Set<String> titles = new HashSet<>(baseHashes.values());
-        titles.addAll(baseDuplicates.keySet());
+        return getAllTitles(baseHashes, baseDuplicates);
+    }
+
+    public static Set<String> getAllUserTitles() {
+        return getAllTitles(userHashes, userDuplicates);
+    }
+
+    private static Set<String> getAllTitles(Map<String, String> hashes, Map<String, String> duplicates) {
+        Set<String> titles = new TreeSet<>(hashes.values());
+        titles.addAll(duplicates.keySet());
         return titles;
     }
 

@@ -45,6 +45,7 @@ class SelectionTest {
     void tearDown() {
         Thread.currentThread().setUncaughtExceptionHandler(null);
         Storage.baseHashes = new HashMap<>();
+        Storage.baseDuplicates = new HashMap<>();
         Storage.textMap = null;
         assertEquals(List.of(), errors);
     }
@@ -93,6 +94,22 @@ class SelectionTest {
         controller.gamesListView.getSelectionModel().select(1);
         assertEquals("Text 2", controller.textArea.getText());
         assertFalse(controller.textArea.isDisabled());
+    }
+
+    @Test
+    void allTitlesHaveTheSameText() {
+        Storage.baseDuplicates = new HashMap<>(Map.of("Disk (Non-Rus)", "Disk (PAL-E)"));
+        BaseStageController controller = createBaseController(Map.of("11111111", "Disk (PAL-E)", "22222222", "Game"), Map.of("11111111", "Text"));
+        assertEquals(List.of("+Disk (Non-Rus)", "+Disk (PAL-E)", "Game"), controller.gamesListView.getItems());
+
+        controller.gamesListView.getSelectionModel().select(1);
+        assertEquals("Text", controller.textArea.getText());
+
+        controller.textArea.clear();
+        controller.gamesListView.getSelectionModel().select(0);
+        assertEquals("", controller.textArea.getText());
+        assertEquals(List.of("Disk (Non-Rus)", "Disk (PAL-E)", "Game"), controller.gamesListView.getItems());
+        assertEquals(Map.of(), Storage.textMap);
     }
 
     @Test
