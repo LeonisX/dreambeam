@@ -57,6 +57,7 @@ public class ViewPaneController implements Closeable {
 
     @FXML
     private void initialize() {
+        progressVBox.visibleProperty().bind(progressVBox.managedProperty()); // Otherwise parts of it are shown over the list
         progressVBox.setManaged(false);
 
         diskImage = Storage.diskImage;

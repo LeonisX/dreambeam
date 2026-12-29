@@ -30,7 +30,7 @@ import static md.leonis.dreambeam.statik.Config.str;
 public class JavaFxUtils {
 
     private static BorderPane rootLayout;
-    private static MainStageController controller;
+    public static MainStageController controller;
 
     private static final int sceneWidth = 900;
     private static final int sceneHeight = 700;

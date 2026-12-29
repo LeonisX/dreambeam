@@ -58,6 +58,9 @@
                         <Button fx:id="findSimilarButton" mnemonicParsing="false" onAction="#findSimilarButtonClick" text="%save.find.similar.images.button" />
                     </HBox>
                <TableView fx:id="similarTableView">
+                 <placeholder>
+                     <Label text="%save.empty.table" />
+                 </placeholder>
                  <columns>
                    <TableColumn fx:id="titleTableColumn" editable="false" prefWidth="527.0" text="%save.title.table.column" />
                    <TableColumn fx:id="diffTableColumn" editable="false" minWidth="0.0" prefWidth="131.0" style="-fx-alignment: CENTER;" text="%save.diff.table.column" />

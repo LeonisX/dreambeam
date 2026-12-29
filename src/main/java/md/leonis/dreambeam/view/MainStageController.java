@@ -16,12 +16,16 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.stream.Collectors;
 
 import static md.leonis.dreambeam.statik.Config.str;
 import static md.leonis.dreambeam.statik.Config.strError;
 
 public class MainStageController implements Closeable {
+
+    private static final DateTimeFormatter LOG_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public ListView<String> logListView;
     public MenuItem exitMenuItem;
@@ -40,7 +44,7 @@ public class MainStageController implements Closeable {
 
         log("");
         log(Storage.HR);
-        log(String.format("%s %s", str("main.log.start"), Instant.now()));
+        log(String.format("%s %s", str("main.log.start"), formatTime(LocalDateTime.now())));
         log(Storage.HR);
     }
 
@@ -65,8 +69,12 @@ public class MainStageController implements Closeable {
     void addFinishLines() {
         addLine("");
         addLine(Storage.HR);
-        addLine(String.format("%s %s", str("main.log.finish"), Instant.now()));
+        addLine(String.format("%s %s", str("main.log.finish"), formatTime(LocalDateTime.now())));
         addLine(Storage.HR);
+    }
+
+    static String formatTime(LocalDateTime time) {
+        return time.format(LOG_TIME);
     }
 
     public void log(String message) {
