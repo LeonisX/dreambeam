@@ -19,6 +19,7 @@ import md.leonis.dreambeam.model.DiskImage;
 import md.leonis.dreambeam.model.FileRecord;
 import md.leonis.dreambeam.statik.Storage;
 import md.leonis.dreambeam.utils.BinaryUtils;
+import md.leonis.dreambeam.utils.FileUtils;
 import md.leonis.dreambeam.utils.JavaFxUtils;
 import md.leonis.dreambeam.utils.StringUtils;
 import md.leonis.dreambeam.utils.Utils;
@@ -138,10 +139,15 @@ public class ViewPaneController implements Closeable {
                         break;
                     }
 
-                    error = true;
+                    // The record is the same in both cases, otherwise the image CRC32 would be different from the base and the Delphi version
                     diskImage.getRecords().set(i, new FileRecord(currentFile, size, FileRecord.ERROR, true));
                     refreshControls(i);
-                    JavaFxUtils.log(String.format("!%s: %s", file, str("view.read.error")));
+                    if (FileUtils.isReadableByExactName(file)) {
+                        JavaFxUtils.log(String.format("#%s: %s", file, str("view.spaces.in.name")));
+                    } else {
+                        error = true;
+                        JavaFxUtils.log(String.format("!%s: %s", file, str("view.read.error")));
+                    }
                 }
             }
 

@@ -101,6 +101,27 @@ public class FileUtils {
         return Files.exists(path);
     }
 
+    /**
+     * Some Kudos disks contain two files with almost the same name: "FILE1.CFG;1", hidden by Windows, and "FILE1.CFG  "
+     * with two spaces at the end. Windows shows the second one, but removes the spaces when it is opened, and doesn't find it.
+     * The disk is not broken: with the prefix \\?\ the name is used as is, and the file can be read.
+     * Java doesn't accept such names, so the file is read by the command "copy" ("type" doesn't report read errors).
+     */
+    public static boolean isReadableByExactName(Path path) {
+        if (!path.toString().endsWith(" ")) {
+            return false;
+        }
+        try {
+            return new ProcessBuilder("cmd", "/c", "copy", "/b", "\\\\?\\" + path.toAbsolutePath(), "NUL")
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start().waitFor() == 0;
+        } catch (IOException _) {
+            return false;
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
     public static int getFilesCount(Path path) throws IOException {
         return getFilesList(path).size();
     }

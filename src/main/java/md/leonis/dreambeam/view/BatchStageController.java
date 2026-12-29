@@ -203,9 +203,14 @@ public class BatchStageController implements Closeable {
                     break;
                 }
 
-                error = true;
+                // The record is the same in both cases, otherwise the image CRC32 would be different from the base and the Delphi version
                 diskImage.getRecords().set(i, new FileRecord(currentFile, size, FileRecord.ERROR, true));
-                JavaFxUtils.log(String.format("!%s: %s", file, str("view.read.error")));
+                if (FileUtils.isReadableByExactName(file)) {
+                    JavaFxUtils.log(String.format("#%s: %s", file, str("view.spaces.in.name")));
+                } else {
+                    error = true;
+                    JavaFxUtils.log(String.format("!%s: %s", file, str("view.read.error")));
+                }
             }
         }
 

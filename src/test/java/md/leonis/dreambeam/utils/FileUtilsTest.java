@@ -7,9 +7,11 @@ import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class FileUtilsTest {
 
@@ -68,5 +70,32 @@ class FileUtilsTest {
         try (var stream = Files.list(dir)) {
             return stream.map(path -> path.getFileName().toString()).sorted().toList();
         }
+    }
+
+    @Test
+    void fileWithSpacesAtTheEndOfNameIsReadable(@TempDir Path directory) throws Exception {
+        assumeTrue(System.getProperty("os.name").startsWith("Windows"), "Windows only");
+        Path dir = Files.createDirectory(directory.resolve("Quake & 100% (Rus)"));
+        String name = "\\\\?\\" + dir.toAbsolutePath() + "\\file1.cfg  ";
+        cmd("copy", Files.writeString(directory.resolve("source"), "EXEC").toString(), name);
+        try {
+            Path file = FileUtils.getFilesList(dir).getFirst(); // Java can get such a path only from a directory
+
+            assertEquals("file1.cfg  ", file.getFileName().toString());
+            assertThrows(IOException.class, () -> Files.size(file));
+            assertTrue(FileUtils.isReadableByExactName(file));
+
+            cmd("del", name);
+            assertFalse(FileUtils.isReadableByExactName(file)); // Real error
+        } finally {
+            cmd("del", name); // Otherwise JUnit can't delete the directory
+        }
+        assertFalse(FileUtils.isReadableByExactName(dir.resolve("file1.cfg")));
+    }
+
+    private static void cmd(String... command) throws Exception {
+        List<String> line = new ArrayList<>(List.of("cmd", "/c"));
+        line.addAll(List.of(command));
+        new ProcessBuilder(line).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor();
     }
 }
