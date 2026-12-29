@@ -96,16 +96,46 @@ public class Storage {
     // One disk can have several correct titles: Russian studios often released someone else's disk with their own cover (Non-Rus).
     // games.dat contains only one of them, so all titles are known when the base files are loaded
     public static List<String> getBaseTitles(String crc32) {
+        return getTitles(crc32, baseHashes, baseDuplicates);
+    }
+
+    public static List<String> getUserTitles(String crc32) {
+        return getTitles(crc32, userHashes, userDuplicates);
+    }
+
+    private static List<String> getTitles(String crc32, Map<String, String> hashes, Map<String, String> duplicates) {
         Set<String> titles = new TreeSet<>();
-        String title = baseHashes.get(crc32);
+        String title = hashes.get(crc32);
         while (title != null && titles.add(title)) {
-            title = getPreviousTitle(title);
+            title = getPreviousTitle(title, duplicates);
         }
         return new ArrayList<>(titles);
     }
 
-    private static String getPreviousTitle(String title) {
-        return baseDuplicates.entrySet().stream().filter(e -> e.getValue().equals(title)).map(Map.Entry::getKey).findFirst().orElse(null);
+    private static String getPreviousTitle(String title, Map<String, String> duplicates) {
+        return duplicates.entrySet().stream().filter(e -> e.getValue().equals(title)).map(Map.Entry::getKey).findFirst().orElse(null);
+    }
+
+    public static DiskImage getBaseFile(String title) {
+        return baseFiles.get(getHash(title, baseHashes, baseDuplicates));
+    }
+
+    public static DiskImage getUserFile(String title) {
+        return userFiles.get(getHash(title, userHashes, userDuplicates));
+    }
+
+    // Any title of the disk is suitable
+    private static String getHash(String title, Map<String, String> hashes, Map<String, String> duplicates) {
+        Set<String> checked = new HashSet<>();
+        while (title != null && checked.add(title)) {
+            for (Map.Entry<String, String> entry : hashes.entrySet()) {
+                if (entry.getValue().equals(title)) {
+                    return entry.getKey();
+                }
+            }
+            title = duplicates.get(title);
+        }
+        return null;
     }
 
     public static Set<String> getAllBaseTitles() {

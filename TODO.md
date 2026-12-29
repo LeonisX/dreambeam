@@ -15,8 +15,6 @@ DreamBeam (TODO List)
 
 **3. L:\___dc_new\Russian\Platform\Spider-Man (Rus) (Vector+)**
 
-**4. Диски с несколькими названиями (Non-Rus и чужой релиз): в окне сравнения дисков видно только одно.**
-
 
 - PrimaryPane: GDI, CHD
 

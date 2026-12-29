@@ -52,14 +52,15 @@ public class ComparePaneController implements Closeable {
     private volatile List<Triple<Style, String, Object>> baseGames;
 
     @FXML
-    private void initialize() {
+    void initialize() {
         leftUserRadioButton.setUserData("v");
         rightUserRadioButton.setUserData("v");
 
+        MainStageController.calculateBaseHashes(false, false); // Wait here, if the files are still loading
         MainStageController.calculateUserHashes(true, false);
 
-        baseGames = Storage.baseHashes.values().stream().sorted().map(s -> Triple.of(Style.DEFAULT, s, null)).toList();
-        userGames = Storage.userHashes.values().stream().sorted().map(s -> Triple.of(Style.DEFAULT, s, null)).toList();
+        baseGames = toLines(Storage.getAllBaseTitles());
+        userGames = toLines(Storage.getAllUserTitles());
 
         leftToggleGroup.selectedToggleProperty().addListener((_, _, newToggle) -> {
             leftUser = newToggle.getUserData() != null;
@@ -83,13 +84,34 @@ public class ComparePaneController implements Closeable {
 
         differenceCheckBox.selectedProperty().addListener((_, _, _) -> reactOnCheckBoxes());
 
+        leftListView.getSelectionModel().selectedItemProperty().addListener((_, _, _) -> updateButtons());
+        rightListView.getSelectionModel().selectedItemProperty().addListener((_, _, _) -> updateButtons());
+
         showLists();
+        updateButtons();
+    }
+
+    private static List<Triple<Style, String, Object>> toLines(Collection<String> titles) {
+        return titles.stream().map(s -> Triple.of(Style.DEFAULT, s, null)).toList();
     }
 
     private void reactOnCheckBoxes() {
-        if (compareButton.isDisabled()) {
+        if (isResultShown()) {
             compare();
         }
+    }
+
+    // The user can go back only from the result of the comparison or search
+    private boolean isResultShown() {
+        return !backButton.isDisabled();
+    }
+
+    // Two disks are needed. The list can be empty (the user has no saved images), the selection can be cleared (Ctrl + click)
+    private void updateButtons() {
+        boolean disable = isResultShown() || leftListView.getSelectionModel().getSelectedItem() == null
+                || rightListView.getSelectionModel().getSelectedItem() == null;
+        compareButton.setDisable(disable);
+        similarButton.setDisable(disable);
     }
 
     private void showLists() {
@@ -117,8 +139,7 @@ public class ComparePaneController implements Closeable {
 
     public void similarButtonClick() {
         backButton.setDisable(false);
-        compareButton.setDisable(true);
-        similarButton.setDisable(true);
+        updateButtons();
 
         leftFile = leftListView.getSelectionModel().getSelectedItem();
         rightFile = rightListView.getSelectionModel().getSelectedItem();
@@ -126,33 +147,29 @@ public class ComparePaneController implements Closeable {
         leftListView.scrollTo(0);
         rightListView.scrollTo(0);
 
-        if (leftUser) {
-            findSimilar(Storage.userFiles, rightUser ? Storage.userFiles : Storage.baseFiles, Storage.userHashes, rightUser ? Storage.userHashes : Storage.baseHashes);
-        } else {
-            findSimilar(Storage.baseFiles, rightUser ? Storage.userFiles : Storage.baseFiles, Storage.baseHashes, rightUser ? Storage.userHashes : Storage.baseHashes);
-        }
+        List<Triple<Style, String, Object>> rightLines = findSimilar(leftFile.center(), leftUser, rightUser).stream()
+                .map(f -> Triple.of(Style.DEFAULT, String.format("%s (%.2f%%)", f.title(), f.diff()), null)).toList();
+
+        leftListView.setItems(FXCollections.observableList(List.of(leftFile)));
+        rightListView.setItems(FXCollections.observableList(rightLines));
     }
 
-    private void findSimilar(Map<String, DiskImage> sourceFiles, Map<String, DiskImage> destinationFiles,
-                             Map<String, String> sourceHashes, Map<String, String> destinationHashes) {
-        var selectedItem = leftListView.getSelectionModel().getSelectedItem();
-        String hash = sourceHashes.entrySet().stream()
-                .filter(e -> e.getValue().equals(selectedItem.center())).map(Map.Entry::getKey).findFirst().orElse(null);
-        DiskImage diskImage = sourceFiles.get(hash);
-        var files = destinationFiles.values().parallelStream().map(di ->
-                        new SavePaneController.Diff(di.getCrc32(), destinationHashes.get(di.getCrc32()), diskImage.calculateDiffPoints(diskImage, di), SavePaneController.Source.BASE))
-                .filter(r -> r.diff() > 0).sorted(Comparator.comparingDouble(SavePaneController.Diff::diff).reversed()).toList();
+    // The most similar disks are first. If a disk has several titles, each of them is a separate line
+    static List<SavePaneController.Diff> findSimilar(String title, boolean leftUser, boolean rightUser) {
+        DiskImage diskImage = leftUser ? Storage.getUserFile(title) : Storage.getBaseFile(title);
+        var files = rightUser ? Storage.userFiles : Storage.baseFiles;
+        var source = rightUser ? SavePaneController.Source.USER : SavePaneController.Source.BASE;
 
-        List<Triple<Style, String, Object>> rightLines = files.stream().map(f -> Triple.of(Style.DEFAULT, String.format("%s (%.2f%%)", f.title(), f.diff()), null)).toList();
-
-        leftListView.setItems(FXCollections.observableList(List.of(selectedItem)));
-        rightListView.setItems(FXCollections.observableList(rightLines));
+        return files.values().parallelStream()
+                .map(di -> Pair.of(di.getCrc32(), diskImage.calculateDiffPoints(diskImage, di)))
+                .filter(p -> p.right() > 0).sorted(Comparator.comparing(Pair<String, Double>::right).reversed())
+                .flatMap(p -> (rightUser ? Storage.getUserTitles(p.left()) : Storage.getBaseTitles(p.left())).stream()
+                        .map(t -> new SavePaneController.Diff(p.left(), t, p.right(), source))).toList();
     }
 
     public void compareButtonClick() {
         backButton.setDisable(false);
-        compareButton.setDisable(true);
-        similarButton.setDisable(true);
+        updateButtons();
 
         leftFile = leftListView.getSelectionModel().getSelectedItem();
         rightFile = rightListView.getSelectionModel().getSelectedItem();
@@ -254,8 +271,7 @@ public class ComparePaneController implements Closeable {
         leftListView.scrollTo(0);
         rightListView.scrollTo(0);
         backButton.setDisable(true);
-        compareButton.setDisable(false);
-        similarButton.setDisable(false);
+        updateButtons();
     }
 
     public void closeButtonClick(ActionEvent actionEvent) {
